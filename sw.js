@@ -1,4 +1,4 @@
-const CACHE="perte-de-poids-v1.5";
+const CACHE="perte-de-poids-v1.6";
 const ASSETS=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icons/home.png","./icons/walk.png","./icons/menu.png","./icons/journal.png","./icons/progress.png","./icons/water.png","./icons/profile.png"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&(k.startsWith("objectif")||k.startsWith("Objectif")||k.startsWith("perte-de-poids"))).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

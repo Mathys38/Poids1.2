@@ -1,20 +1,15 @@
-PERTE DE POIDS — VERSION 1.5
+PERTE DE POIDS — VERSION 1.6
 
-NOUVEAUTÉS
-- Nouveau nom, nouveau logo professionnel et pictogrammes de navigation personnalisés.
-- Dans Menus, appuie sur « Repas pris » pour confirmer un repas réellement consommé aujourd'hui ou un jour passé.
-- Le repas est automatiquement ajouté à ton journal à la bonne date. Aucune calorie n'est estimée automatiquement.
-- Une confirmation ne crée pas de doublon si tu appuies deux fois. Annule-la dans les menus ou retire le repas depuis le journal.
-- Les repas confirmés restent dans ton historique, même si tu modifies ensuite tes préférences de menus.
-- Dans Journal, choisis une date. Dans Bilan, retrouve l’historique alimentaire et ses derniers jours enregistrés.
-- Dans Bilan > Application, « Vérifier les mises à jour » recherche le dernier code et recharge l'app quand c'est possible. Ne supprime pas l'application et ne vide pas ses données.
-
-Les profils, pesées, repas, pas, préférences et autres données de la version 1.4 sont conservés dans le même stockage local : aucun changement de clés. L’application continue à utiliser la même adresse GitHub Pages.
+- Nouvelle interface, modes clair/sombre et navigation flottante.
+- Plus de 300 idées de repas et combinaisons sans poisson. Les menus automatiques changent chaque semaine. Choisis cette semaine ou la suivante, ouvre les préférences pour sélectionner les viandes, puis applique tes choix.
+- Choisis un plat dans le catalogue et filtre par viande ou recherche un ingrédient. Les courses s’actualisent. Confirme les repas réellement consommés pour les retrouver dans le journal.
+- À la première ouverture, configure un code local à six chiffres. Ce code est commun aux profils de l’appareil, stocké sous forme de vérificateur dérivé et salé, non dans le dépôt. Le verrou se déclenche à chaque ouverture et au passage en arrière-plan. Le code est modifiable dans Bilan > Sécurité après vérification de l’ancien.
+- Ce verrou est une protection d’interface, pas une authentification serveur ni un chiffrement des données. Ne partage pas un appareil auquel d’autres personnes ont un accès technique non maîtrisé.
+- Les données et profils précédents restent dans le même stockage local. Les confirmations déjà enregistrées ne sont pas modifiées.
+- Bilan > Application > Vérifier les mises à jour : récupère le dernier code sans désinstaller. Ne vide pas les données du site.
 
 LIMITES
-- Profils locaux, pas de compte en ligne, mot de passe ni authentification. Toute personne ayant accès à l’appareil peut choisir n’importe quel profil.
-- Pas de synchronisation entre téléphones. L'export est une copie JSON ; pas d’import automatique.
-- PWA : aucun accès automatique Apple Santé ou comptage en arrière-plan.
-- La mise à jour exige une connexion Internet et dépend du navigateur et du déploiement GitHub. Si une version précédente reste affichée, ferme puis rouvre l'app ou recharge-la dans Safari. Ne supprime pas son stockage.
-- Le nom et le logo déjà épinglés sur l’écran d’accueil peuvent rester en cache sur iOS.
-- Les menus sont des idées de repas à adapter à la faim, aux besoins, aux allergies et contraintes médicales.
+- Pas de synchronisation entre téléphones, ni compte en ligne. L’export est une copie JSON ; pas d’import automatique.
+- PWA : aucune lecture automatique d’Apple Santé ou comptage en arrière-plan.
+- La mise à jour nécessite une connexion et dépend du navigateur et du déploiement. Si l’ancienne version reste affichée, ferme puis rouvre l'application.
+- Menus à adapter à la faim, aux besoins, aux allergies, aux contraintes médicales. Aucune calorie inventée ni objectif imposé.

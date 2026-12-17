@@ -97,7 +97,7 @@ document.querySelectorAll("[data-add-water]").forEach(b=>b.onclick=()=>{const d=
 $("undoWater").onclick=()=>{const last=waterUndo.pop();if(last&&last.date===today()){const d=editDay();d.water=Math.max(0,(Number(d.water)||0)-last.n);persist();render()}else notify("Aucun ajout récent à annuler")};
 $("waterReset").onclick=()=>{if(confirm("Remettre à zéro l’eau enregistrée aujourd’hui ?")){editDay().water=0;waterUndo=[];persist();render()}};
 $("goalsForm").onsubmit=e=>{e.preventDefault();const start=validWeight($("startWeight")),goal=validWeight($("goalWeight"));if(start!=null&&goal!=null&&goal>start){notify("L’objectif de perte de poids doit être inférieur ou égal au départ.");return}data.start=start;data.goal=goal;if(persist())notify("Objectifs enregistrés");render()};
-$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"1.5",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"1.6",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 $("clearData").onclick=()=>{if(confirm("Réinitialiser les données de "+activeProfile().name+" ? Les autres profils ne seront pas modifiés.")){data=initial();weeklyMeats={};stepGoal=6000;waterUndo=[];if(persist()){clearLegacy(activeId);notify("Profil réinitialisé")}fillGoals();fillWalk();render();if(page==="calendar")renderCalendar(true)}};
 function drawChart(){const c=$("weightChart");if(!c.clientWidth)return;const ratio=Math.min(2,window.devicePixelRatio||1),width=c.clientWidth,height=c.clientHeight;c.width=width*ratio;c.height=height*ratio;const ctx=c.getContext("2d");ctx.scale(ratio,ratio);const cs=colors(),muted=cs.getPropertyValue("--muted"),line=cs.getPropertyValue("--line"),primary=cs.getPropertyValue("--primary"),arr=data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);ctx.font="12px sans-serif";ctx.fillStyle=muted;if(!arr.length){ctx.textAlign="center";ctx.fillText("Ton évolution apparaîtra ici",width/2,height/2);return}const values=arr.map(x=>Number(x.kg)),low=Math.min(...values)-1,high=Math.max(...values)+1,left=42,right=14,top=12,bottom=28;for(let i=0;i<4;i++){const y=top+i*(height-top-bottom)/3;ctx.strokeStyle=line;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillStyle=muted;ctx.textAlign="right";ctx.fillText(fmt(high-i*(high-low)/3,1),left-6,y+4)}const pos=arr.map((x,i)=>[left+(arr.length===1?.5:i/(arr.length-1))*(width-left-right),top+(high-x.kg)/(high-low)*(height-top-bottom)]);ctx.strokeStyle=primary;ctx.lineWidth=2.5;ctx.beginPath();pos.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();pos.forEach(([x,y])=>{ctx.beginPath();ctx.fillStyle=primary;ctx.arc(x,y,3.8,0,Math.PI*2);ctx.fill()});ctx.fillStyle=muted;ctx.textAlign="left";ctx.fillText(displayDate(localDate(arr[0].date)),left,height-5);if(arr.length>1){ctx.textAlign="right";ctx.fillText(displayDate(localDate(arr[arr.length-1].date)),width-right,height-5)}}
 window.addEventListener("resize",()=>{if(page==="weight")drawChart()});
@@ -108,7 +108,7 @@ $("themeBtn").onclick=()=>{const dark=document.documentElement.dataset.theme!=="
 const meats=["Poulet","Dinde","Bœuf","Porc","Veau","Agneau"];
 const defaultMeats=["Poulet","Dinde","Bœuf"];
 const proteinLabel={Poulet:"poulet",Dinde:"dinde","Bœuf":"bœuf",Porc:"porc",Veau:"veau",Agneau:"agneau"};
-const recipe=(title,ingredients)=>({title,ingredients});
+const recipe=(title,ingredients,category="Sans viande")=>({title,ingredients,category});
 const breakfasts=[
 recipe("Porridge à la banane et aux noix",["Flocons d’avoine","Lait","Bananes","Noix"]),
 recipe("Œufs brouillés, tartines et orange",["Œufs","Pain complet","Oranges"]),
@@ -118,7 +118,31 @@ recipe("Tartines de fromage frais et poire",["Pain complet","Fromage frais","Poi
 recipe("Bol de yaourt, muesli et banane",["Yaourt nature","Muesli nature","Bananes"]),
 recipe("Omelette, pain complet et fruit",["Œufs","Pain complet","Fruits de saison"]),
 recipe("Porridge pomme-cannelle",["Flocons d’avoine","Lait","Pommes","Cannelle"]),
-recipe("Fromage blanc, tartines et kiwi",["Fromage blanc","Pain complet","Kiwis"])
+recipe("Fromage blanc, tartines et kiwi",["Fromage blanc","Pain complet","Kiwis"]),
+recipe("Porridge poire et cacao",["Flocons d’avoine", "Lait", "Poires", "Cacao"]),
+recipe("Tartines de beurre de cacahuète et banane",["Pain complet", "Beurre de cacahuète", "Bananes"]),
+recipe("Bol de fromage blanc, poire et noix",["Fromage blanc", "Poires", "Noix"]),
+recipe("Pain perdu, pomme et cannelle",["Pain complet", "Œufs", "Lait", "Pommes", "Cannelle"]),
+recipe("Œufs au plat, tomates et pain",["Œufs", "Tomates", "Pain complet", "Huile"]),
+recipe("Yaourt, compote et flocons d’avoine",["Yaourt nature", "Compote", "Flocons d’avoine"]),
+recipe("Semoule au lait, pomme et cannelle",["Semoule", "Lait", "Pommes", "Cannelle"]),
+recipe("Crêpes maison, yaourt et orange",["Farine", "Œufs", "Lait", "Yaourt nature", "Oranges"]),
+recipe("Overnight oats aux fruits rouges",["Flocons d’avoine", "Yaourt nature", "Fruits rouges surgelés", "Lait"]),
+recipe("Tartines à l’œuf et au fromage frais",["Pain complet", "Œufs", "Fromage frais", "Fruits de saison"]),
+recipe("Muesli, lait et poire",["Muesli nature", "Lait", "Poires"]),
+recipe("Omelette aux champignons et pain",["Œufs", "Champignons", "Pain complet", "Huile"]),
+recipe("Pancakes banane et avoine",["Bananes", "Œufs", "Flocons d’avoine", "Yaourt nature"]),
+recipe("Fromage blanc, compote et noisettes",["Fromage blanc", "Compote", "Noisettes"]),
+recipe("Bol de yaourt, kiwi et flocons d’avoine",["Yaourt nature", "Kiwis", "Flocons d’avoine"]),
+recipe("Tartines de fromage et fruit de saison",["Pain complet", "Fromage", "Fruits de saison"]),
+recipe("Porridge cacao-banane",["Flocons d’avoine", "Lait", "Cacao", "Bananes"]),
+recipe("Riz au lait maison et pomme",["Riz", "Lait", "Pommes", "Cannelle"]),
+recipe("Sandwich œuf, salade et tomate",["Pain complet", "Œufs", "Salade", "Tomates"]),
+recipe("Yaourt, poire et amandes",["Yaourt nature", "Poires", "Amandes"]),
+recipe("Tartines de confiture, yaourt et fruit",["Pain complet", "Confiture", "Yaourt nature", "Fruits de saison"]),
+recipe("Porridge carotte, cannelle et noix",["Flocons d’avoine", "Lait", "Carottes", "Cannelle", "Noix"]),
+recipe("Bol de fromage blanc, banane et muesli",["Fromage blanc", "Bananes", "Muesli nature"]),
+recipe("Tartine avocat-œuf et orange",["Pain complet", "Avocats", "Œufs", "Oranges"])
 ];
 const snacks=[
 recipe("Yaourt nature et pomme",["Yaourt nature","Pommes"]),
@@ -128,7 +152,28 @@ recipe("Fruit et tartine",["Fruits de saison","Pain complet"]),
 recipe("Yaourt et fruits de saison",["Yaourt nature","Fruits de saison"]),
 recipe("Pomme et amandes",["Pommes","Amandes"]),
 recipe("Orange et fromage blanc",["Oranges","Fromage blanc"]),
-recipe("Pain complet et fromage frais",["Pain complet","Fromage frais"])
+recipe("Pain complet et fromage frais",["Pain complet","Fromage frais"]),
+recipe("Compote et fromage blanc",["Compote", "Fromage blanc"]),
+recipe("Poire et noisettes",["Poires", "Noisettes"]),
+recipe("Tartine de beurre de cacahuète",["Pain complet", "Beurre de cacahuète"]),
+recipe("Yaourt et banane",["Yaourt nature", "Bananes"]),
+recipe("Kiwi et fromage blanc",["Kiwis", "Fromage blanc"]),
+recipe("Carottes et houmous",["Carottes", "Houmous"]),
+recipe("Pain et fromage",["Pain complet", "Fromage"]),
+recipe("Pomme et yaourt",["Pommes", "Yaourt nature"]),
+recipe("Banane et amandes",["Bananes", "Amandes"]),
+recipe("Tartine de ricotta et fruit",["Pain complet", "Ricotta", "Fruits de saison"]),
+recipe("Compote et noix",["Compote", "Noix"]),
+recipe("Orange et noisettes",["Oranges", "Noisettes"]),
+recipe("Concombre et houmous",["Concombres", "Houmous"]),
+recipe("Muesli et yaourt nature",["Muesli nature", "Yaourt nature"]),
+recipe("Fromage blanc et fruits rouges",["Fromage blanc", "Fruits rouges surgelés"]),
+recipe("Pomme et beurre de cacahuète",["Pommes", "Beurre de cacahuète"]),
+recipe("Œuf dur et tartine",["Œufs", "Pain complet"]),
+recipe("Galettes d’avoine maison et fruit",["Flocons d’avoine", "Bananes", "Fruits de saison"]),
+recipe("Pain complet et compote",["Pain complet", "Compote"]),
+recipe("Poire et yaourt nature",["Poires", "Yaourt nature"]),
+recipe("Tartine de fromage frais et concombre",["Pain complet", "Fromage frais", "Concombres"])
 ];
 const vegetarian=[
 recipe("Omelette, pommes de terre et salade",["Œufs","Pommes de terre","Salade","Huile"]),
@@ -141,7 +186,37 @@ recipe("Salade de lentilles, crudités, œufs et pain",["Lentilles","Crudités",
 recipe("Soupe de pois chiches et légumes, tartines",["Pois chiches","Légumes surgelés","Pain complet","Oignons","Fromage frais"]),
 recipe("Gratin de pommes de terre, brocoli et œufs",["Pommes de terre","Brocoli","Œufs","Lait","Fromage râpé"]),
 recipe("Wrap aux haricots rouges, maïs et crudités",["Tortillas","Haricots rouges","Maïs","Crudités","Yaourt nature"]),
-recipe("Boulgour aux pois chiches, carottes et épices",["Boulgour","Pois chiches","Carottes","Épices","Huile"])
+recipe("Boulgour aux pois chiches, carottes et épices",["Boulgour","Pois chiches","Carottes","Épices","Huile"]),
+recipe("Curry de pois chiches, épinards et riz",["Pois chiches", "Épinards", "Riz", "Tomates concassées", "Oignons", "Épices", "Huile"]),
+recipe("Shakshuka aux œufs, tomates et poivrons",["Œufs", "Tomates concassées", "Poivrons", "Oignons", "Pain complet", "Huile"]),
+recipe("Salade de pâtes, haricots blancs et tomates",["Pâtes complètes", "Haricots blancs", "Tomates", "Concombres", "Huile"]),
+recipe("Ragoût de lentilles et pommes de terre",["Lentilles", "Pommes de terre", "Carottes", "Oignons", "Huile"]),
+recipe("Burrito végétarien aux haricots et riz",["Tortillas", "Haricots rouges", "Riz", "Maïs", "Tomates", "Yaourt nature"]),
+recipe("Gratin de pâtes, courgettes et ricotta",["Pâtes complètes", "Courgettes", "Ricotta", "Tomates concassées", "Fromage râpé"]),
+recipe("Galettes de pois chiches, salade et semoule",["Pois chiches", "Farine", "Salade", "Semoule", "Oignons", "Huile"]),
+recipe("Poêlée de pommes de terre, champignons et œufs",["Pommes de terre", "Champignons", "Œufs", "Oignons", "Huile"]),
+recipe("Couscous de légumes et pois chiches",["Semoule", "Pois chiches", "Carottes", "Courgettes", "Oignons", "Épices", "Huile"]),
+recipe("Soupe de lentilles corail et tartines au fromage",["Lentilles corail", "Carottes", "Oignons", "Pain complet", "Fromage"]),
+recipe("Risotto aux petits pois et champignons",["Riz", "Petits pois", "Champignons", "Oignons", "Fromage râpé", "Huile"]),
+recipe("Tarte aux poireaux et salade",["Pâte brisée", "Poireaux", "Œufs", "Lait", "Salade"]),
+recipe("Gnocchis à la tomate, haricots blancs et épinards",["Gnocchis", "Tomates concassées", "Haricots blancs", "Épinards", "Huile"]),
+recipe("Salade de boulgour, œufs et crudités",["Boulgour", "Œufs", "Crudités", "Huile", "Citron"]),
+recipe("Pâtes aux brocolis, pois chiches et ail",["Pâtes complètes", "Brocoli", "Pois chiches", "Ail", "Huile"]),
+recipe("Croque-monsieur végétarien aux champignons",["Pain complet", "Champignons", "Fromage", "Salade", "Lait"]),
+recipe("Gratin de chou-fleur, pommes de terre et œufs",["Chou-fleur", "Pommes de terre", "Œufs", "Lait", "Fromage râpé"]),
+recipe("Tacos de lentilles, crudités et yaourt",["Tortillas", "Lentilles", "Crudités", "Yaourt nature", "Épices"]),
+recipe("Tofu sauté aux légumes et nouilles",["Tofu", "Nouilles", "Légumes surgelés", "Sauce soja", "Huile"]),
+recipe("Chili sin carne aux lentilles et semoule",["Lentilles", "Haricots rouges", "Tomates concassées", "Semoule", "Oignons", "Épices"]),
+recipe("Salade de pommes de terre, œufs et haricots verts",["Pommes de terre", "Œufs", "Haricots verts", "Oignons", "Huile"]),
+recipe("Pâtes crémeuses aux épinards et haricots blancs",["Pâtes complètes", "Épinards", "Haricots blancs", "Crème", "Ail"]),
+recipe("Pizza maison aux légumes et mozzarella",["Farine", "Levure", "Tomates concassées", "Mozzarella", "Poivrons", "Champignons"]),
+recipe("Patate douce farcie aux pois chiches",["Patates douces", "Pois chiches", "Yaourt nature", "Épices", "Salade"]),
+recipe("Omelette aux courgettes, riz et tomates",["Œufs", "Courgettes", "Riz", "Tomates", "Huile"]),
+recipe("Ratatouille, œufs et semoule",["Courgettes", "Aubergines", "Poivrons", "Tomates concassées", "Œufs", "Semoule", "Huile"]),
+recipe("Salade de lentilles, betteraves et fromage",["Lentilles", "Betteraves", "Fromage", "Pain complet", "Huile"]),
+recipe("Riz aux haricots noirs et maïs",["Riz", "Haricots noirs", "Maïs", "Tomates concassées", "Oignons", "Huile"]),
+recipe("Soupe de légumes, haricots blancs et pâtes",["Légumes surgelés", "Haricots blancs", "Pâtes complètes", "Tomates concassées"]),
+recipe("Lasagnes aux lentilles et légumes",["Pâtes à lasagnes", "Lentilles", "Tomates concassées", "Carottes", "Lait", "Fromage râpé"])
 ];
 const templates=[
 ["{M} émincé, riz et légumes",["Riz","Légumes surgelés","Huile","Épices"]],
@@ -154,23 +229,56 @@ const templates=[
 ["{M} à la tomate, riz et brocoli",["Tomates concassées","Riz","Brocoli","Oignons","Huile"]],
 ["Bowl : {m}, pois chiches et légumes",["Pois chiches","Légumes surgelés","Riz","Huile"]],
 ["{M} aux herbes, purée et salade",["Pommes de terre","Lait","Salade","Huile"]],
-["{M} curry doux, riz et épinards",["Riz","Épinards","Épices","Yaourt nature","Huile"]]
+["{M} curry doux, riz et épinards",["Riz","Épinards","Épices","Yaourt nature","Huile"]],
+["{M} façon fajitas, poivrons et tortillas",["Poivrons", "Oignons", "Tortillas", "Yaourt nature", "Épices", "Huile"]],
+["Couscous au {m}, légumes et pois chiches",["Semoule", "Pois chiches", "Carottes", "Courgettes", "Épices", "Huile"]],
+["{M} moutarde, pommes de terre et brocoli",["Moutarde", "Pommes de terre", "Brocoli", "Yaourt nature", "Huile"]],
+["{M} citronné, boulgour et courgettes",["Citron", "Boulgour", "Courgettes", "Ail", "Huile"]],
+["Nouilles sautées au {m} et légumes",["Nouilles", "Légumes surgelés", "Sauce soja", "Huile"]],
+["{M} façon basquaise, poivrons et riz",["Poivrons", "Tomates concassées", "Oignons", "Riz", "Huile"]],
+["Salade composée : {m}, pommes de terre et haricots verts",["Pommes de terre", "Haricots verts", "Salade", "Huile", "Moutarde"]],
+["{M} aux champignons, pâtes et petits pois",["Champignons", "Pâtes complètes", "Petits pois", "Crème", "Huile"]],
+["{M} rôti, patate douce et carottes",["Patates douces", "Carottes", "Huile", "Épices"]],
+["Burrito au {m}, haricots rouges et maïs",["Tortillas", "Haricots rouges", "Maïs", "Tomates", "Yaourt nature"]],
+["{M} façon tajine, semoule et carottes",["Semoule", "Carottes", "Oignons", "Pois chiches", "Épices", "Huile"]],
+["{M} sauté à l’ail, nouilles et brocoli",["Ail", "Nouilles", "Brocoli", "Sauce soja", "Huile"]],
+["Risotto au {m}, petits pois et champignons",["Riz", "Petits pois", "Champignons", "Oignons", "Fromage râpé", "Huile"]],
+["{M} au cumin, lentilles et riz",["Lentilles", "Riz", "Oignons", "Épices", "Huile"]],
+["{M} à l’italienne, polenta et ratatouille",["Polenta", "Courgettes", "Aubergines", "Tomates concassées", "Huile"]],
+["{M} grillé, salade de boulgour et concombre",["Boulgour", "Concombres", "Tomates", "Citron", "Huile"]],
+["{M} façon kefta, semoule et crudités",["Semoule", "Crudités", "Yaourt nature", "Épices", "Huile"]],
+["Pâtes au {m}, champignons et sauce tomate",["Pâtes complètes", "Champignons", "Tomates concassées", "Oignons", "Huile"]],
+["{M} au gingembre, riz et carottes",["Riz", "Carottes", "Gingembre", "Sauce soja", "Huile"]],
+["{M} aux lentilles, carottes et pommes de terre",["Lentilles", "Carottes", "Pommes de terre", "Oignons", "Huile"]],
+["{M} façon tacos, maïs et salade",["Tortillas", "Maïs", "Salade", "Tomates", "Yaourt nature", "Épices"]],
+["{M} crémeux, poireaux et pommes de terre",["Poireaux", "Pommes de terre", "Crème", "Huile"]],
+["{M} aux épices douces, riz et chou-fleur",["Riz", "Chou-fleur", "Oignons", "Épices", "Huile"]],
+["{M} au four, courges et lentilles",["Courge", "Lentilles", "Oignons", "Huile", "Épices"]],
+["{M} façon bolognaise, pâtes et carottes",["Pâtes complètes", "Tomates concassées", "Carottes", "Oignons", "Huile"]],
+["{M} sauté aux haricots noirs et poivrons",["Haricots noirs", "Poivrons", "Riz", "Oignons", "Épices", "Huile"]],
+["{M} au yaourt et aux épices, semoule et brocoli",["Yaourt nature", "Épices", "Semoule", "Brocoli", "Huile"]],
+["{M} avec gnocchis, épinards et tomates",["Gnocchis", "Épinards", "Tomates concassées", "Huile"]],
+["{M} provençal, pommes de terre et courgettes",["Pommes de terre", "Courgettes", "Tomates concassées", "Herbes de Provence", "Huile"]],
+["Salade de riz au {m}, maïs et crudités",["Riz", "Maïs", "Crudités", "Citron", "Huile"]]
 ];
-function meatRecipe(meat,n){const t=templates[n%templates.length],m=proteinLabel[meat],title=t[0].replace("{M}",m[0].toUpperCase()+m.slice(1)).replace("{m}",m);return recipe(title,[meat,...t[1]])}
+function meatRecipe(meat,n){const t=templates[n%templates.length],m=proteinLabel[meat],title=t[0].replace("{M}",m[0].toUpperCase()+m.slice(1)).replace("{m}",m);return recipe(title.replace(/au (agneau)/gi,"à l’$1").replace(/au dinde/gi,"à la dinde").replace(/^Dinde (émincé|mijoté|rôti|grillé|citronné|sauté|crémeux)/,(_,a)=>"Dinde "+({crémeux:"crémeuse"}[a]||a+"e")),[meat,...t[1]],meat)}
 function weekKey(d){return dateKey(monday(d))}
 function chosenMeats(start){const key=weekKey(start);return Object.prototype.hasOwnProperty.call(weeklyMeats,key)&&Array.isArray(weeklyMeats[key])?meats.filter(m=>weeklyMeats[key].includes(m)):defaultMeats.slice()}
 function seedWeek(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/(7*86400000))}
 function pick(list,n){return list[((n%list.length)+list.length)%list.length]}
 function makePlan(start){
- const key=weekKey(start),seed=seedWeek(start),selected=chosenMeats(start),swaps=data.mealSwaps[key]||{};let meatIndex=0;
+ const key=weekKey(start),seed=seedWeek(start),selected=chosenMeats(start),swaps=data.mealSwaps[key]||{},choices=object(object(data.mealChoices)[key]);let meatIndex=0;
+ const legacy=key<"2026-12-14";const bs=legacy?breakfasts.slice(0,9):breakfasts,ss=legacy?snacks.slice(0,8):snacks,vs=legacy?vegetarian.slice(0,11):vegetarian;
+ const size=legacy?11:templates.length;
  return Array.from({length:7},(_,i)=>{
  const slot=(s)=>Math.max(0,Number(swaps[i+"-"+s])||0);
  const main=(s)=>{
   const isMeat=selected.length>0&&((s===1&&i!==2)||(s===3&&i===5)); // seven meat meals at most; other mains remain plant/egg based
-  if(isMeat){const chosen=selected[meatIndex++%selected.length];return meatRecipe(chosen,((seed*2+i*3+s+slot(s))%templates.length+templates.length)%templates.length)}
-  return pick(vegetarian,seed*2+i*3+s+slot(s));
+  if(isMeat){const chosen=selected[meatIndex++%selected.length];return meatRecipe(chosen,((seed*2+i*3+s+slot(s))%size+size)%size)}
+  return pick(vs,seed*2+i*3+s+slot(s));
  };
- return [pick(breakfasts,seed+i+slot(0)),main(1),pick(snacks,seed*3+i+slot(2)),main(3)];
+ const recipes=[pick(bs,seed+i+slot(0)),main(1),pick(ss,seed*3+i+slot(2)),main(3)];
+ return recipes.map((r,j)=>{const saved=choices[i+"-"+j];return saved&&typeof saved.title==="string"&&Array.isArray(saved.ingredients)&&saved.ingredients.every(x=>typeof x==="string")&&(!meats.includes(saved.category)||selected.includes(saved.category))?saved:r});
  });
 }
 const startFor=()=>monday(addDays(new Date(),weekOffset*7));
@@ -188,14 +296,15 @@ function renderCalendar(resetOpen=false){
  $("meatCount").textContent=selected.length?selected.length+" choisie"+(selected.length>1?"s":""):"Sans viande";
  $("meatStatus").textContent=selected.length?"Menus avec : "+selected.join(", ")+".":"Menus sans viande : œufs et légumineuses.";
  if(resetOpen){openDays=new Set([weekOffset===0?(new Date().getDay()+6)%7:0])}
+ renderDayStrip(start);
  $("mealCalendar").innerHTML=plan.map((meals,i)=>{
   const d=addDays(start,i),date=dateKey(d),confirmed=meals.filter((_,j)=>confirmedEntry(date,j)).length;
   return '<details class="day-card" data-day="'+i+'"'+(openDays.has(i)?" open":"")+'><summary><div><strong>'+esc(d.toLocaleDateString("fr-FR",{weekday:"long"}).replace(/^./,c=>c.toUpperCase()))+'</strong><small>'+esc(displayDate(d))+'</small></div><div class="day-status">'+(date===today()?'<span class="chip">Aujourd’hui</span>':'')+(confirmed?'<span class="chip">'+confirmed+' confirmé'+(confirmed>1?'s':'')+'</span>':'')+'</div></summary><div class="meals">'+meals.map((r,j)=>{
    const saved=confirmedEntry(date,j),name=j===2?"Collation (si faim)":mealNames[j],slot=i+"-"+j;
-   return '<div class="meal-row'+(saved?" confirmed":"")+'"><div><b>'+name+'</b><span>'+esc(saved?saved.name:r.title)+'</span>'+(saved?'<span class="meal-recorded">✓ Dans ton journal</span>':'')+'</div><div class="meal-actions">'+(saved?'<button class="confirmed-meal" data-unconfirm="'+slot+'" aria-label="Annuler la confirmation de '+name+'">Annuler</button>':'<button data-swap="'+slot+'" aria-label="Changer '+name+'">Changer</button>'+(date<=today()?'<button class="confirm-meal" data-confirm="'+slot+'" aria-label="Confirmer '+name+' comme pris">Repas pris ✓</button>':''))+'</div></div>';
+   return '<div class="meal-row slot-'+j+''+(saved?" confirmed":"")+'"><div class="meal-content"><b><span class="meal-symbol" aria-hidden="true">'+['☀','◒','◉','☾'][j]+'</span>'+name+'</b><span>'+esc(saved?saved.name:r.title)+'</span>'+(saved?'<span class="meal-recorded">✓ Dans ton journal</span>':'')+'</div><div class="meal-actions">'+(saved?'<button class="confirmed-meal" data-unconfirm="'+slot+'" aria-label="Annuler la confirmation de '+name+'">Annuler</button>':'<button data-swap="'+slot+'" aria-label="Changer '+name+'">Choisir un plat</button>'+(date<=today()?'<button class="confirm-meal" data-confirm="'+slot+'" aria-label="Confirmer '+name+' comme pris">Repas pris ✓</button>':''))+'</div></div>';
   }).join("")+'</div></details>';
  }).join("");
- document.querySelectorAll(".day-card").forEach(d=>d.addEventListener("toggle",()=>{const i=Number(d.dataset.day);d.open?openDays.add(i):openDays.delete(i)}));
+ document.querySelectorAll(".day-card").forEach(d=>d.addEventListener("toggle",()=>{const i=Number(d.dataset.day);d.open?openDays.add(i):openDays.delete(i);renderDayStrip(start)}));
  renderShopping(key,shoppingPlan(start,plan));
 }
 function renderShopping(key,plan){const ingredients=[...new Set(plan.flatMap(day=>day.flatMap(r=>r.ingredients)))].sort((a,b)=>a.localeCompare(b,"fr")),checked=Array.isArray(data.shopping[key])?data.shopping[key]:[];$("shopCount").textContent=ingredients.filter(x=>checked.includes(x)).length+"/"+ingredients.length;$("shoppingList").innerHTML=ingredients.map(x=>'<label class="shopping-item"><input type="checkbox" value="'+esc(x)+'"'+(checked.includes(x)?" checked":"")+'><span>'+esc(x)+'</span></label>').join("")}
@@ -216,11 +325,52 @@ function unconfirmMeal(value){const x=decodeSlot(value);if(!x)return false;const
  if(!persist()){items.splice(i,0,removed);return false}
  openDays.add(x.day);renderCalendar();render();notify("Confirmation annulée");return true
 }
+// Catalogue complet : tous les plats compatibles avec les préférences hebdomadaires.
+const catalogCount=breakfasts.length+snacks.length+vegetarian.length+templates.length*meats.length;
+function recipeOptions(slot,start){
+ if(slot===0)return breakfasts;
+ if(slot===2)return snacks;
+ return [...vegetarian,...chosenMeats(start).flatMap(m=>templates.map((_,n)=>meatRecipe(m,n)))];
+}
+let pickerSlot=null,pickerOptions=[];
+const normalizeSearch=s=>String(s).toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe");
+function openPicker(x){
+ pickerSlot=x;pickerOptions=recipeOptions(x.slot,x.start);
+ $("pickerTitle").textContent=mealNames[x.slot];
+ $("pickerDate").textContent=localDate(x.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+ $("recipeSearch").value="";
+ const categories=x.slot===0||x.slot===2?[]:["Sans viande",...chosenMeats(x.start)];
+ $("recipeFilter").innerHTML='<option value="">Toutes les idées</option>'+categories.map(c=>'<option>'+esc(c)+'</option>').join("");
+ $("recipeFilter").value="";$("recipeFilter").hidden=!categories.length;renderPicker();$("recipeDialog").showModal();
+}
+function renderPicker(){
+ const query=normalizeSearch($("recipeSearch").value.trim()),category=$("recipeFilter").value,current=pickerSlot?makePlan(pickerSlot.start)[pickerSlot.day][pickerSlot.slot].title:"";
+ const matches=pickerOptions.map((recipe,i)=>({recipe,i})).filter(({recipe:r})=>(!category||r.category===category)&&(!query||normalizeSearch(r.title+" "+r.ingredients.join(" ")).includes(query)));
+ $("recipeResults").textContent=matches.length+" idée"+(matches.length>1?"s":"");
+ $("recipeList").innerHTML=matches.length?matches.map(({recipe:r,i})=>'<button class="recipe-option'+(r.title===current?' chosen':'')+'" data-recipe="'+i+'"><span><strong>'+esc(r.title)+'</strong><small>'+esc(r.ingredients.join(' · '))+'</small></span><span class="recipe-pick">'+(r.title===current?'✓':'+')+'</span></button>').join(""):'<p class="empty-state">Aucune idée trouvée. Essaie un autre ingrédient.</p>';
+}
+function chooseRecipe(x,r){
+ if(!x||!r||confirmedEntry(x.date,x.slot)||!recipeOptions(x.slot,x.start).some(a=>a.title===r.title))return false;
+ if(!data.mealChoices)data.mealChoices={};
+ if(!data.mealChoices[x.key])data.mealChoices[x.key]={};
+ const prev=data.mealChoices[x.key][x.id];data.mealChoices[x.key][x.id]={...r,ingredients:r.ingredients.slice()};
+ if(!persist()){if(prev)data.mealChoices[x.key][x.id]=prev;else delete data.mealChoices[x.key][x.id];return false}
+ openDays.add(x.day);renderCalendar();render();notify("Menu et courses mis à jour");return true
+}
+$("recipeSearch").oninput=renderPicker;$("recipeFilter").onchange=renderPicker;
+$("closePicker").onclick=()=>$("recipeDialog").close();
+$("recipeList").onclick=e=>{const b=e.target.closest("[data-recipe]");if(b&&pickerSlot&&chooseRecipe(pickerSlot,pickerOptions[Number(b.dataset.recipe)]))$("recipeDialog").close()};
+$("recipeDialog").addEventListener("close",()=>{pickerSlot=null;pickerOptions=[]});
+$("catalogCount").textContent=fmt(catalogCount)+" idées de repas";
+function renderDayStrip(start){
+ $("dayStrip").innerHTML=Array.from({length:7},(_,i)=>{const d=addDays(start,i),k=dateKey(d),done=mealNames.filter((_,j)=>confirmedEntry(k,j)).length;return '<button class="day-pill'+(k===today()?' today':'')+(openDays.has(i)?' selected':'')+'" data-jump-day="'+i+'" aria-label="'+esc(d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))+'" aria-pressed="'+openDays.has(i)+'"><small>'+esc(d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".",""))+'</small><strong>'+d.getDate()+'</strong><span class="day-dot'+(done?' done':'')+'"></span></button>'}).join("");
+}
+$("dayStrip").onclick=e=>{const b=e.target.closest("[data-jump-day]");if(!b)return;const i=Number(b.dataset.jumpDay);openDays=new Set([i]);renderCalendar();const day=document.querySelector('.day-card[data-day="'+i+'"]');if(day)day.scrollIntoView({behavior:"smooth",block:"start"})};
 $("mealCalendar").onclick=e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.confirm!==undefined){confirmMeal(b.dataset.confirm);return}
  if(b.dataset.unconfirm!==undefined){unconfirmMeal(b.dataset.unconfirm);return}
- const x=decodeSlot(b.dataset.swap);if(!x||confirmedEntry(x.date,x.slot))return;if(!data.mealSwaps[x.key])data.mealSwaps[x.key]={};data.mealSwaps[x.key][x.id]=(Number(data.mealSwaps[x.key][x.id])||0)+1;openDays.add(x.day);if(persist())notify("Repas remplacé");renderCalendar();render();
+ const x=decodeSlot(b.dataset.swap);if(x&&!confirmedEntry(x.date,x.slot))openPicker(x);
 };
 $("shoppingList").onchange=e=>{if(e.target.type==="checkbox"){const key=weekKey(startFor()),set=new Set(data.shopping[key]||[]);e.target.checked?set.add(e.target.value):set.delete(e.target.value);data.shopping[key]=[...set];persist();renderShopping(key,shoppingPlan(startFor(),makePlan(startFor())))}};
 $("jumpShop").onclick=()=>$("shoppingCard").scrollIntoView({behavior:"smooth",block:"start"});
@@ -297,3 +447,62 @@ $("updateApp").onclick=async()=>{
  }catch{status.textContent="Impossible de vérifier la mise à jour. Vérifie ta connexion et réessaie."}
  finally{if(timer)clearTimeout(timer);if(listener)navigator.serviceWorker.removeEventListener("controllerchange",listener);button.disabled=false}
 };
+
+// Verrou d'interface local, commun à tous les profils. Aucun code secret n'est livré avec l'application.
+const PIN_KEY="perteDePoids_pin_v16",PIN_LIMIT="perteDePoids_pin_limit_v16";
+let pinRecord=read(PIN_KEY,null),pinMode=pinRecord?"unlock":"setup",pinBusy=false,appUnlocked=false;
+function hex(bytes){return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("")}
+function unhex(value){return new Uint8Array(value.match(/.{2}/g).map(x=>parseInt(x,16)))}
+async function derivePin(pin,salt){
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unhex(salt),iterations:600000,hash:"SHA-256"},key,256);
+ return hex(new Uint8Array(bits));
+}
+function isPinRecord(r){return r&&typeof r.salt==="string"&&/^[0-9a-f]{32}$/.test(r.salt)&&typeof r.digest==="string"&&/^[0-9a-f]{64}$/.test(r.digest)}
+function pinFields(mode,message=""){
+ pinMode=mode;const setting=mode==="setup"||mode==="new";
+ $("lockTitle").textContent=mode==="setup"?"Créer ton code":mode==="new"?"Nouveau code":mode==="verify-change"?"Vérifier ton code":"Perte de poids";
+ $("lockIntro").textContent=setting?"Choisis un code à 6 chiffres pour cet appareil.":mode==="verify-change"?"Saisis ton code actuel.":"Saisis ton code pour accéder à ton espace.";
+ $("pinConfirmWrap").hidden=!setting;$("pinConfirm").required=setting;$("pinConfirm").disabled=!setting;
+ $("pinSubmit").textContent=setting?"Enregistrer mon code":mode==="verify-change"?"Continuer":"Déverrouiller";
+ $("pinInput").value="";$("pinConfirm").value="";$("pinMessage").textContent=message;
+}
+function showLock(mode=pinRecord?"unlock":"setup"){
+ if($("recipeDialog").open)$("recipeDialog").close();
+ appUnlocked=false;document.body.classList.add("app-locked");$("appShell").inert=true;$("appShell").setAttribute("aria-hidden","true");pinFields(mode);
+}
+function unlockApp(){
+ appUnlocked=true;$("pinInput").value="";$("pinConfirm").value="";$("pinMessage").textContent="";
+ document.body.classList.remove("app-locked");$("appShell").inert=false;$("appShell").removeAttribute("aria-hidden");render();
+}
+function constantEqual(a,b){if(a.length!==b.length)return false;let result=0;for(let i=0;i<a.length;i++)result|=a.charCodeAt(i)^b.charCodeAt(i);return result===0}
+$("pinForm").onsubmit=async e=>{
+ e.preventDefault();if(pinBusy)return;
+ const pin=$("pinInput").value,setting=pinMode==="setup"||pinMode==="new";
+ if(!/^\d{6}$/.test(pin)){ $("pinMessage").textContent="Le code doit comporter exactement six chiffres.";return }
+ if(setting&&pin!==$("pinConfirm").value){$("pinMessage").textContent="Les deux codes ne correspondent pas.";return}
+ if(!setting&&!isPinRecord(pinRecord)){$("pinMessage").textContent="Le verrou est endommagé. Les données existantes sont conservées.";return}
+ const limit=object(read(PIN_LIMIT,{})),remaining=Math.ceil((Number(limit.until)-Date.now())/1000);
+ if(!setting&&remaining>0){$("pinMessage").textContent="Trop d’essais. Réessaie dans "+remaining+" s.";return}
+ pinBusy=true;$("pinSubmit").disabled=true;$("pinMessage").textContent="Vérification…";
+ try{
+  if(setting){
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),digest=await derivePin(pin,salt),next={salt,digest};
+   if(!write(PIN_KEY,next)){ $("pinMessage").textContent="Impossible d’enregistrer le code sur cet appareil.";return }
+   pinRecord=next;write(PIN_LIMIT,{count:0,until:0});unlockApp();notify("Code enregistré");
+  }else if(constantEqual(await derivePin(pin,pinRecord.salt),pinRecord.digest)){
+   write(PIN_LIMIT,{count:0,until:0});
+   if(pinMode==="verify-change")pinFields("new");else unlockApp();
+  }else{
+   const count=(remaining<=0&&limit.until?0:Number(limit.count)||0)+1,until=count>=5?Date.now()+30000:0;
+   write(PIN_LIMIT,{count,until});$("pinInput").value="";
+   $("pinMessage").textContent=until?"Trop d’essais. Réessaie dans 30 secondes.":"Code incorrect.";
+  }
+ }catch{$("pinMessage").textContent="Le verrou ne peut pas être utilisé ici. Ouvre l’application depuis son adresse HTTPS."}
+ finally{pinBusy=false;$("pinSubmit").disabled=false}
+};
+$("lockNow").onclick=()=>showLock();
+$("changePin").onclick=()=>showLock(pinRecord?"verify-change":"setup");
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&appUnlocked&&!pinBusy)showLock()});
+window.addEventListener("storage",e=>{if(e.key===PIN_KEY){pinRecord=read(PIN_KEY,null);showLock()}});
+if(document.body)showLock();
