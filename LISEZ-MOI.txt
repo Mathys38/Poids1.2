@@ -1,5 +1,7 @@
-PERTE DE POIDS — VERSION 1.8
+PERTE DE POIDS — VERSION 1.9
 
+- « Mon rythme & calories » : calendrier des repas réellement notés, horloge de 24 h et prochain rappel. Horaires facultatifs et calories connues modifiables depuis le journal, y compris pour les plats confirmés.
+- Bilan énergétique indicatif d’un jour terminé : uniquement si les entrées sont complètes, leurs calories renseignées et une estimation de dépense quotidienne connue a été saisie. Aucune cible calorique automatique, aucun compte à rebours de jeûne.
 - 413 idées de repas incluant de nouveaux plats composés. Le mode « Repas composés » privilégie les catégories d’ingrédients présentes (légumes ou fruit, source de protéines, féculents ou légumineuses). Il ne calcule pas les portions, ni les calories, ni un objectif restrictif. Les repas réalisables selon tes courses restent prioritaires ; les choix manuels et historiques sont préservés.
 - Rappels locaux de repas facultatifs aux horaires choisis par chacun. Alerte à l’écran quand l’application est ouverte et déverrouillée ; notification système facultative lorsque le navigateur et la permission le permettent. Export .ics avec événements quotidiens et alertes à importer dans un calendrier compatible ; l’import et les notifications dépendent de la configuration de l’iPhone. Aucun serveur de notifications push en arrière-plan, aucun horaire de jeûne imposé.
 - Les menus à venir s’adaptent aux ingrédients cochés dans les courses. Active ou désactive « Avec mes courses » par semaine et par profil. Ajoute aussi les produits déjà dans tes placards. Les plats réalisables sont prioritaires, les ingrédients manquants sont signalés ; les choix manuels et les confirmations restent inchangés. Les quantités ne sont pas suivies.

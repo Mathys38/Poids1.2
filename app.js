@@ -39,8 +39,8 @@ function notify(s){$("toast").textContent=s;$("toast").classList.add("show");cle
 const colors=()=>getComputedStyle(document.documentElement);
 function latest(){const sorted=data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date));return sorted.length?Number(sorted[sorted.length-1].kg):data.start==null?null:Number(data.start)}
 function setBar(id,value){$(id).style.width=Math.max(0,Math.min(100,value))+"%"}
-let page="home", weekOffset=0, shownDate=today(), journalDate=today(), openDays=new Set();
-function navigate(id){if(!$(id)||!$(id).classList.contains("page"))return;page=id;document.querySelectorAll(".page").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.go===(id==="weight"||id==="water"||id==="routines"?"home":id);b.classList.toggle("active",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});render();if(id==="calendar")renderCalendar(true);if(id==="walk")fillWalk();if(id==="progress")fillGoals();if(id==="profiles")renderProfiles();if(id==="routines")fillRoutines();window.scrollTo(0,0)}
+let page="home", weekOffset=0, shownDate=today(), journalDate=today(), rhythmDate=today(), openDays=new Set();
+function navigate(id){if(!$(id)||!$(id).classList.contains("page"))return;page=id;document.querySelectorAll(".page").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.go===(id==="weight"||id==="water"||id==="routines"?"home":id);b.classList.toggle("active",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});render();if(id==="calendar")renderCalendar(true);if(id==="walk")fillWalk();if(id==="progress")fillGoals();if(id==="profiles")renderProfiles();if(id==="routines"){fillRoutines();renderRhythm();}window.scrollTo(0,0)}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.go==="food")journalDate=today();navigate(b.dataset.go)});
 function render(){
  const d=getDay(today()), w=latest(), lost=w==null||data.start==null?null:Number(data.start)-w, span=data.start==null||data.goal==null?0:Number(data.start)-Number(data.goal), progress=span>0&&lost!=null?Math.max(0,Math.min(100,lost/span*100)):0, steps=Number(d.steps)||0, water=Number(d.water)||0, sp=Math.min(100,steps/stepGoal*100);
@@ -57,7 +57,7 @@ function render(){
  $("walkHistory").innerHTML=days.map(t=>{const n=Number(getDay(dateKey(t)).steps)||0;return '<div><small>'+fmt(n)+'</small><div class="barbox"><i style="height:'+Math.min(100,n/max*100)+'%"></i></div><small>'+t.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".","")+'</small></div>'}).join("");
  const plan=makePlan(monday(new Date())),lunch=confirmedEntry(today(),1);$("todayMeal").textContent=lunch?"Déjeuner confirmé : "+lunch.name:plan[(new Date().getDay()+6)%7][1].title;
  if(page==="weight")drawChart();
- renderProfileHeader();renderRoutineHome();
+ renderProfileHeader();renderRoutineHome();if(page==="routines")renderRhythm();
 }
 function fillWalk(){const d=getDay(today());$("stepsInput").value=d.steps||0;$("walkMinutes").value=d.minutes||0;$("walkKm").value=d.km||0;$("stepGoalInput").value=stepGoal}
 function fillGoals(){$("startWeight").value=data.start??"";$("goalWeight").value=data.goal??""}
@@ -74,30 +74,56 @@ function confirmedEntry(date,slot){return foodsFor(date).find(f=>f.source==="pla
 function editFoods(date){if(!Array.isArray(data.foods[date]))data.foods[date]=[];return data.foods[date]}
 function renderJournal(){
  if(!validJournalDate(journalDate))journalDate=today();
- const foods=foodsFor(journalDate),total=foods.reduce((n,f)=>n+(Number(f.kcal)||0),0);
+ $("foodTime").max=journalDate===today()?currentClockTime():"";
+ const foods=foodsFor(journalDate),total=foods.reduce((n,f)=>n+(knownCalories(f)?f.kcal:0),0);
  $("foodDate").max=today();$("foodDate").value=journalDate;$("foodDateLabel").textContent=journalDate===today()?"Aujourd’hui":localDate(journalDate).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
- $("nextFoodDay").disabled=journalDate>=today();$("foodCount").textContent=foods.length+" noté"+(foods.length>1?"s":"");$("foodTotal").textContent=fmt(total);
- $("foodList").innerHTML=foods.length?foods.map((f,i)=>'<div class="detail journal-entry"><span class="journal-desc"><strong>'+esc(f.name)+'</strong><small>'+esc(f.meal)+'</small>'+(f.source==="plan"?'<small class="record-tag">✓ Confirmé depuis le menu</small>':'')+'</span><strong>'+(f.kcal==null?"—":fmt(f.kcal)+" kcal")+'</strong><button data-food-index="'+i+'" aria-label="Supprimer cet aliment">×</button></div>').join(""):'<p class="helper">Aucun repas enregistré à cette date.</p>';
+ $("nextFoodDay").disabled=journalDate>=today();$("foodCount").textContent=foods.length+" noté"+(foods.length>1?"s":"");$("foodTotal").textContent=foods.some(knownCalories)?fmt(total):"—";
+ $("foodList").innerHTML=foods.length?foods.map((f,i)=>'<div class="detail journal-entry"><span class="journal-desc"><strong>'+esc(f.name)+'</strong><small>'+esc(f.meal)+'</small>'+(f.source==="plan"?'<small class="record-tag">✓ Confirmé depuis le menu</small>':'')+'<span class="entry-edit"><label>Heure <input data-food-time="'+i+'" type="time" value="'+(validTime(f.time)?esc(f.time):'')+'" aria-label="Heure du repas '+(i+1)+'"></label><label>kcal <input data-food-kcal="'+i+'" type="number" min="0" max="10000" step="1" inputmode="numeric" value="'+(knownCalories(f)?esc(f.kcal):'')+'" placeholder="—" aria-label="Calories du repas '+(i+1)+'"></label></span></span><button data-food-index="'+i+'" aria-label="Supprimer cet aliment">×</button></div>').join(""):'<p class="helper">Aucun repas enregistré à cette date.</p>';
 }
 function renderFoodHistory(){
  const dates=Object.keys(data.foods).filter(k=>validJournalDate(k)&&foodsFor(k).length).sort().reverse();
  $("historyCount").textContent=dates.length+" jour"+(dates.length>1?"s":"");
  $("foodHistory").innerHTML=dates.length?dates.slice(0,7).map(k=>{const entries=foodsFor(k),confirmed=entries.filter(x=>x.source==="plan").length;return '<button class="history-day" data-history-date="'+esc(k)+'"><span>'+esc(localDate(k).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",year:"numeric"}))+'</span><span>'+entries.length+' noté'+(entries.length>1?'s':'')+(confirmed?' · '+confirmed+' confirmé'+(confirmed>1?'s':''):'')+' ›</span></button>'}).join(""):'<p class="helper">Ton historique apparaîtra dès le premier repas enregistré.</p>';
 }
-function setJournalDate(date){if(validJournalDate(date)){journalDate=date;renderJournal()}else{$("foodDate").value=journalDate;notify("Choisis une date passée ou aujourd’hui.")}}
+function setJournalDate(date){if(validJournalDate(date)){journalDate=date;$("foodTime").value="";renderJournal()}else{$("foodDate").value=journalDate;notify("Choisis une date passée ou aujourd’hui.")}}
 $("prevFoodDay").onclick=()=>setJournalDate(dateKey(addDays(localDate(journalDate),-1)));
 $("nextFoodDay").onclick=()=>setJournalDate(dateKey(addDays(localDate(journalDate),1)));
 $("foodTodayBtn").onclick=()=>setJournalDate(today());
 $("foodDate").onchange=()=>setJournalDate($("foodDate").value);
 $("foodHistory").onclick=e=>{const btn=e.target.closest("[data-history-date]");if(btn&&validJournalDate(btn.dataset.historyDate)){journalDate=btn.dataset.historyDate;navigate("food")}};
-$("foodForm").onsubmit=e=>{e.preventDefault();const name=$("foodName").value.trim();if(!name||!validJournalDate(journalDate))return;const kcal=$("foodCalories").value===""?null:Number($("foodCalories").value);const items=editFoods(journalDate);items.push({name,kcal,meal:$("foodMeal").value});if(persist()){notify("Repas ajouté au journal");$("foodForm").reset()}else items.pop();render()};
+$("foodForm").onsubmit=e=>{
+ e.preventDefault();const name=$("foodName").value.trim();if(!name||!validJournalDate(journalDate))return;
+ const time=$("foodTime").value,kcal=$("foodCalories").value===""?null:Number($("foodCalories").value);
+ if(time&&!validMealTime(journalDate,time)){notify("Indique l’heure réelle d’un repas déjà pris.");return}
+ if(kcal!=null&&!knownCalories({kcal})){notify("Indique une valeur connue ou laisse vide.");return}
+ const items=editFoods(journalDate);items.push({name,kcal,meal:$("foodMeal").value,...(time?{time}:{})});
+ if(persist()){notify("Repas ajouté au journal");$("foodForm").reset()}else items.pop();render()
+};
+function knownCalories(f){return typeof f.kcal==="number"&&Number.isFinite(f.kcal)&&f.kcal>=0&&f.kcal<=10000&&Number.isInteger(f.kcal)}
+function currentClockTime(now=new Date()){return String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")}
+function validMealTime(date,time){return validJournalDate(date)&&validTime(time)&&(date<today()||time<=currentClockTime())}
+function setEntryDetail(date,index,field,value){
+ if(!validJournalDate(date)||!Number.isInteger(index)||index<0||index>=foodsFor(date).length)return false;
+ const entry=foodsFor(date)[index],old=entry[field];
+ if(field==="time"){
+  if(value&&!validMealTime(date,value)){notify("L’heure doit correspondre à un repas déjà pris.");return false}
+  if(value)entry.time=value;else delete entry.time;
+ }else if(field==="kcal"){
+  const n=value===""?null:Number(value);if(n!==null&&!knownCalories({kcal:n})){notify("Indique des calories connues ou laisse vide.");return false}entry.kcal=n;
+ }else return false;
+ if(!persist()){if(old===undefined)delete entry[field];else entry[field]=old;return false}return true
+}
+$("foodList").onchange=e=>{
+ const t=e.target,field=t.dataset.foodTime!==undefined?"time":t.dataset.foodKcal!==undefined?"kcal":null;if(!field)return;
+ const i=Number(field==="time"?t.dataset.foodTime:t.dataset.foodKcal);if(setEntryDetail(journalDate,i,field,t.value))notify("Journal actualisé");render();
+};
 $("foodList").onclick=e=>{const index=e.target.dataset.foodIndex;if(index!==undefined){const items=editFoods(journalDate),i=Number(index);if(!Number.isInteger(i)||i<0||i>=items.length)return;const removed=items.splice(i,1)[0];if(persist())notify("Repas retiré du journal");else items.splice(i,0,removed);render();renderCalendar()}};
 let waterUndo=[];
 document.querySelectorAll("[data-add-water]").forEach(b=>b.onclick=()=>{const d=editDay(),n=Number(b.dataset.addWater);waterUndo.push({date:today(),n});d.water=(Number(d.water)||0)+n;persist();render();notify("Hydratation enregistrée")});
 $("undoWater").onclick=()=>{const last=waterUndo.pop();if(last&&last.date===today()){const d=editDay();d.water=Math.max(0,(Number(d.water)||0)-last.n);persist();render()}else notify("Aucun ajout récent à annuler")};
 $("waterReset").onclick=()=>{if(confirm("Remettre à zéro l’eau enregistrée aujourd’hui ?")){editDay().water=0;waterUndo=[];persist();render()}};
 $("goalsForm").onsubmit=e=>{e.preventDefault();const start=validWeight($("startWeight")),goal=validWeight($("goalWeight"));if(start!=null&&goal!=null&&goal>start){notify("L’objectif de perte de poids doit être inférieur ou égal au départ.");return}data.start=start;data.goal=goal;if(persist())notify("Objectifs enregistrés");render()};
-$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"1.8",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"1.9",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 $("clearData").onclick=()=>{if(confirm("Réinitialiser les données de "+activeProfile().name+" ? Les autres profils ne seront pas modifiés.")){data=initial();weeklyMeats={};stepGoal=6000;waterUndo=[];if(persist()){clearLegacy(activeId);notify("Profil réinitialisé")}fillGoals();fillWalk();render();if(page==="calendar")renderCalendar(true)}};
 function drawChart(){const c=$("weightChart");if(!c.clientWidth)return;const ratio=Math.min(2,window.devicePixelRatio||1),width=c.clientWidth,height=c.clientHeight;c.width=width*ratio;c.height=height*ratio;const ctx=c.getContext("2d");ctx.scale(ratio,ratio);const cs=colors(),muted=cs.getPropertyValue("--muted"),line=cs.getPropertyValue("--line"),primary=cs.getPropertyValue("--primary"),arr=data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);ctx.font="12px sans-serif";ctx.fillStyle=muted;if(!arr.length){ctx.textAlign="center";ctx.fillText("Ton évolution apparaîtra ici",width/2,height/2);return}const values=arr.map(x=>Number(x.kg)),low=Math.min(...values)-1,high=Math.max(...values)+1,left=42,right=14,top=12,bottom=28;for(let i=0;i<4;i++){const y=top+i*(height-top-bottom)/3;ctx.strokeStyle=line;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillStyle=muted;ctx.textAlign="right";ctx.fillText(fmt(high-i*(high-low)/3,1),left-6,y+4)}const pos=arr.map((x,i)=>[left+(arr.length===1?.5:i/(arr.length-1))*(width-left-right),top+(high-x.kg)/(high-low)*(height-top-bottom)]);ctx.strokeStyle=primary;ctx.lineWidth=2.5;ctx.beginPath();pos.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();pos.forEach(([x,y])=>{ctx.beginPath();ctx.fillStyle=primary;ctx.arc(x,y,3.8,0,Math.PI*2);ctx.fill()});ctx.fillStyle=muted;ctx.textAlign="left";ctx.fillText(displayDate(localDate(arr[0].date)),left,height-5);if(arr.length>1){ctx.textAlign="right";ctx.fillText(displayDate(localDate(arr[arr.length-1].date)),width-right,height-5)}}
 window.addEventListener("resize",()=>{if(page==="weight")drawChart()});
@@ -506,7 +532,7 @@ $("mealCalendar").onclick=e=>{
 };
 $("shoppingList").onchange=e=>{if(e.target.type==="checkbox"){changeAvailability(e.target.value,e.target.checked)}};
 $("jumpShop").onclick=()=>$("shoppingCard").scrollIntoView({behavior:"smooth",block:"start"});
-function refreshDate(){if(shownDate!==today()){if(journalDate===shownDate)journalDate=today();shownDate=today();weekOffset=0;$("weightDate").value=today();$("weightDate").max=today();render();fillWalk();renderCalendar(true)}}
+function refreshDate(){if(shownDate!==today()){if(journalDate===shownDate)journalDate=today();if(rhythmDate===shownDate)rhythmDate=today();shownDate=today();weekOffset=0;$("weightDate").value=today();$("weightDate").max=today();render();fillWalk();renderCalendar(true)}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshDate();render()}});
 setInterval(refreshDate,60000);
 function renderProfileHeader(){const p=activeProfile();$("headerAvatar").textContent=p.name.trim().slice(0,1).toUpperCase();$("headerProfileName").textContent=p.name;$("profileButton").setAttribute("aria-label","Changer de profil, actif : "+p.name);$("greeting").textContent="Salut, "+p.name+"."}
@@ -520,7 +546,7 @@ function renderProfiles(){
  renderProfileHeader();
 }
 function resetProfileView(){
- waterUndo=[];weekOffset=0;openDays=new Set();shownDate=today();journalDate=today();$("mealAlert").hidden=true;$("weightForm").reset();$("foodForm").reset();$("createProfileForm").reset();$("weightDate").value=today();$("weightDate").max=today();fillWalk();fillGoals();theme(themePref==="dark"||(!themePref&&matchMedia("(prefers-color-scheme: dark)").matches));renderCalendar(true);
+ waterUndo=[];weekOffset=0;openDays=new Set();shownDate=today();journalDate=today();rhythmDate=today();$("mealAlert").hidden=true;$("weightForm").reset();$("foodForm").reset();$("createProfileForm").reset();$("weightDate").value=today();$("weightDate").max=today();fillWalk();fillGoals();theme(themePref==="dark"||(!themePref&&matchMedia("(prefers-color-scheme: dark)").matches));renderCalendar(true);
 }
 function activateProfile(id){
  const fresh=readRegistry()||registry;if(!fresh.profiles.some(p=>p.id===id)){notify("Ce profil n’existe plus.");renderProfiles();return false}
@@ -551,18 +577,18 @@ window.addEventListener("storage",e=>{if(e.key===REGISTRY_KEY){const fresh=readR
 const reminderDefs=[["Breakfast","Petit-déjeuner"],["Lunch","Déjeuner"],["Snack","Collation si faim"],["Dinner","Dîner"]];
 function validTime(t){return typeof t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)}
 function mealReminders(){const raw=object(data.mealReminders);return reminderDefs.map(([id,label])=>({id,label,time:raw[id]})).filter(x=>validTime(x.time))}
-function renderRoutineHome(){const items=mealReminders();$("reminderHome").textContent=items.length?items.length+" rappel"+(items.length>1?"s":"")+" quotidien"+(items.length>1?"s":""):"Configurer mes rappels"}
+function renderRoutineHome(){const items=mealReminders();$("reminderHome").textContent=items.length?items.length+" rappel"+(items.length>1?"s":"")+" · Horaires et journal":"Horaires, journal et rappels"}
 function fillRoutines(){
  const raw=object(data.mealReminders);
  reminderDefs.forEach(([id])=>{const time=validTime(raw[id])?raw[id]:"";$("reminder"+id).checked=!!time;$("time"+id).value=time});
- $("routineStatus").textContent="";$("calendarExportStatus").textContent="";renderPhoneNotification();
+ $("routineStatus").textContent="";$("calendarExportStatus").textContent="";renderPhoneNotification();$("energyReference").value=energyReference()??"";
 }
 $("routineForm").onsubmit=e=>{
  e.preventDefault();const next={};
  for(const [id,label] of reminderDefs){if($("reminder"+id).checked){const t=$("time"+id).value;if(!validTime(t)){$("routineStatus").textContent="Choisis l’heure pour "+label+".";return}next[id]=t}}
  const previous=data.mealReminders;data.mealReminders=next;
  if(!persist()){if(previous===undefined)delete data.mealReminders;else data.mealReminders=previous;$("routineStatus").textContent="La sauvegarde a échoué.";return}
- $("routineStatus").textContent=Object.keys(next).length?"Horaires enregistrés. Pour les alertes hors application, importe le fichier Calendrier.":"Rappels dans l’application désactivés.";renderRoutineHome();checkRoutineReminders();
+ $("routineStatus").textContent=Object.keys(next).length?"Horaires enregistrés. Pour les alertes hors application, importe le fichier Calendrier.":"Rappels dans l’application désactivés.";renderRoutineHome();renderRhythm();checkRoutineReminders();
 };
 function timeMinutes(t){const [h,m]=t.split(":").map(Number);return h*60+m}
 function checkRoutineReminders(){
@@ -594,6 +620,91 @@ $("testPhoneNotification").onclick=async()=>{
  if(data.mealNotifications!==true)return;
  const ok=await showPhoneNotification("Perte de poids","Les rappels de repas sont configurés.");
  $("phoneNotificationStatus").textContent=ok?"Notification de test demandée. Vérifie ton centre de notifications.":"Notification système indisponible. Les alertes à l’écran et Calendrier restent possibles.";
+};
+// Repères visuels sur 24 h, uniquement horaires renseignés et rappels réels.
+function rhythmMarkers(date){
+ const entries=foodsFor(date).filter(f=>validTime(f.time)).map(f=>({kind:"logged",time:f.time,label:f.meal,name:f.name}));
+ if(date===today())entries.push(...mealReminders().map(r=>({kind:"reminder",time:r.time,label:r.label})));
+ return entries.sort((a,b)=>a.time.localeCompare(b.time));
+}
+function dialPoint(time,radius){
+ const angle=timeMinutes(time)/1440*Math.PI*2-Math.PI/2;
+ return {x:(50+Math.cos(angle)*radius).toFixed(2),y:(50+Math.sin(angle)*radius).toFixed(2)};
+}
+function nextReminder(now=new Date()){
+ const items=mealReminders().sort((a,b)=>a.time.localeCompare(b.time));if(!items.length)return null;
+ const n=now.getHours()*60+now.getMinutes(),next=items.find(r=>timeMinutes(r.time)>=n);
+ return {...(next||items[0]),tomorrow:!next};
+}
+function renderRhythm(){
+ if(!validJournalDate(rhythmDate))rhythmDate=today();
+ const todayView=rhythmDate===today(),date=localDate(rhythmDate),entries=foodsFor(rhythmDate),markers=rhythmMarkers(rhythmDate),now=new Date(),current=currentClockTime(now);
+ $("rhythmDate").max=today();$("rhythmDate").value=rhythmDate;
+ $("rhythmDateText").textContent=todayView?"Aujourd’hui":date.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+ $("rhythmNext").disabled=todayView;
+ const week=monday(date);
+ $("rhythmWeek").innerHTML=Array.from({length:7},(_,i)=>{const d=addDays(week,i),k=dateKey(d),sel=k===rhythmDate,logged=foodsFor(k).length;return '<button type="button" class="day-pill'+(sel?" selected":"")+(k===today()?" today":"")+'" data-rhythm-day="'+k+'" '+(k>today()?"disabled":"")+' aria-pressed="'+sel+'" aria-label="'+esc(d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))+'"><small>'+esc(d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".",""))+'</small><strong>'+d.getDate()+'</strong><span class="day-dot'+(logged?" done":"")+'"></span></button>'}).join("");
+ const dots=markers.map(m=>{const p=dialPoint(m.time,m.kind==="logged"?35:43);return '<span class="rhythm-dot '+m.kind+'" style="left:'+p.x+'%;top:'+p.y+'%" title="'+esc(m.time+" "+m.label)+'"></span>'});
+ if(todayView){const p=dialPoint(current,47);dots.push('<span class="rhythm-dot now" style="left:'+p.x+'%;top:'+p.y+'%" title="Heure actuelle"></span>')}
+ $("rhythmDots").innerHTML=dots.join("");
+ $("rhythmClockLabel").textContent=todayView?"Heure actuelle":"Journal du";
+ $("rhythmClockTime").textContent=todayView?current:displayDate(date);
+ $("rhythmClockSub").textContent=entries.length+" entrée"+(entries.length===1?"":"s")+" notée"+(entries.length===1?"":"s");
+ $("rhythmClock").setAttribute("aria-label","Horloge : "+markers.map(x=>x.time+" "+x.label).join(", ")+(todayView?". Heure actuelle "+current:""));
+ const next=nextReminder(now);
+ $("nextReminderText").textContent=next?(next.tomorrow?"Demain ":"Aujourd’hui ")+next.time+" · "+next.label:"Aucun rappel programmé";
+ $("rhythmCount").textContent=entries.length+" noté"+(entries.length===1?"":"s");
+ const sorted=entries.map((f,i)=>({f,i})).sort((a,b)=>(validTime(a.f.time)?a.f.time:"99:99").localeCompare(validTime(b.f.time)?b.f.time:"99:99"));
+ $("rhythmEvents").innerHTML=sorted.length?sorted.map(({f,i})=>'<div class="rhythm-event"><span class="event-time">'+(validTime(f.time)?esc(f.time):"—")+'</span><span><strong>'+esc(f.name)+'</strong><small>'+esc(f.meal)+(validTime(f.time)?"":" · Heure non renseignée")+'</small></span><button class="text-btn" data-rhythm-edit="'+i+'" aria-label="Modifier cette entrée dans le journal">Modifier</button></div>').join(""):'<p class="helper">Aucun repas enregistré à cette date.</p>';
+ renderEnergy();
+}
+function setRhythmDate(k){if(validJournalDate(k)){rhythmDate=k;renderRhythm()}else{$("rhythmDate").value=rhythmDate;notify("Choisis un jour passé ou aujourd’hui.")}}
+$("rhythmDate").onchange=()=>setRhythmDate($("rhythmDate").value);
+$("rhythmPrev").onclick=()=>setRhythmDate(dateKey(addDays(localDate(rhythmDate),-1)));
+$("rhythmNext").onclick=()=>setRhythmDate(dateKey(addDays(localDate(rhythmDate),1)));
+$("rhythmToday").onclick=()=>setRhythmDate(today());
+$("rhythmWeek").onclick=e=>{const b=e.target.closest("[data-rhythm-day]");if(b)setRhythmDate(b.dataset.rhythmDay)};
+$("rhythmJournal").onclick=()=>{journalDate=rhythmDate;navigate("food")};
+$("rhythmEvents").onclick=e=>{const b=e.target.closest("[data-rhythm-edit]");if(b){journalDate=rhythmDate;navigate("food")}};
+$("quickMealNow").onclick=()=>{journalDate=today();navigate("food");$("foodTime").value=currentClockTime();$("foodName").value="";if($("foodName").focus)$("foodName").focus()};
+function energyReference(){const n=data.energyReference;return typeof n==="number"&&Number.isInteger(n)&&n>0&&n<=20000?n:null}
+function energySummary(date){
+ const items=foodsFor(date),known=items.filter(knownCalories),total=known.reduce((sum,f)=>sum+f.kcal,0);
+ return {total,count:items.length,known:known.length,missing:items.length-known.length,signature:JSON.stringify(items.map(f=>[f.name,f.meal,knownCalories(f)?f.kcal:null,f.source??null,f.slot??null]))};
+}
+function energyComparison(date){
+ const s=energySummary(date),record=object(object(data.energyChecks)[date]);
+ if(date>=today()||!s.count||s.missing||record.signature!==s.signature||!Number.isInteger(record.reference)||record.reference<=0||record.reference>20000)return null;
+ return {total:s.total,reference:record.reference,difference:s.total-record.reference};
+}
+function renderEnergy(){
+ const s=energySummary(rhythmDate),complete=energyComparison(rhythmDate);
+ $("energyLogged").textContent=s.known?fmt(s.total):"—";
+ $("energyEntries").textContent=s.known+"/"+s.count+" renseignées";
+ $("energyDataStatus").textContent=s.missing?s.missing+" entrée"+(s.missing>1?"s":"")+" sans estimation calorique. Le total est partiel.":s.count?"Somme des valeurs saisies, pas une mesure de tout ce que tu as consommé.":"Aucune donnée énergétique renseignée.";
+ const canCheck=rhythmDate<today()&&s.count>0&&!s.missing&&energyReference()!=null;
+ $("energyCheckBox").hidden=rhythmDate===today();
+ $("energyComplete").checked=!!complete;$("energyComplete").disabled=!canCheck;
+ $("saveEnergyCheck").disabled=!canCheck;
+ const result=$("energyResult");
+ if(complete){
+  const diff=complete.difference;
+  result.textContent="Bilan estimatif : "+fmt(complete.total)+" kcal renseignées, "+fmt(complete.reference)+" kcal de dépense estimée. Écart apports − dépense : "+(diff>0?"+":"")+fmt(diff)+" kcal. Ce n’est pas un objectif.";
+ }else if(rhythmDate===today())result.textContent="La journée est en cours. Aucun déficit calculé sur un journal partiel.";
+ else if(!energyReference())result.textContent="Renseigne une estimation de dépense si elle t’a été communiquée.";
+ else if(!s.count||s.missing)result.textContent="Le bilan n’est disponible que si toutes les entrées de ce jour terminé ont une estimation.";
+ else result.textContent="Valide la complétude du jour pour afficher une comparaison indicative.";
+}
+$("energyReferenceForm").onsubmit=e=>{
+ e.preventDefault();const raw=$("energyReference").value,n=raw===""?null:Number(raw);
+ if(n!==null&&(!Number.isInteger(n)||n<=0||n>20000)){notify("Renseigne une estimation connue ou laisse vide.");return}
+ const old=data.energyReference;data.energyReference=n;if(!persist()){if(old===undefined)delete data.energyReference;else data.energyReference=old;return}notify("Repère énergétique enregistré");renderEnergy();
+};
+$("saveEnergyCheck").onclick=()=>{
+ const s=energySummary(rhythmDate),ref=energyReference();if(rhythmDate>=today()||!s.count||s.missing||ref==null)return;
+ data.energyChecks=object(data.energyChecks);const old=data.energyChecks[rhythmDate];
+ if($("energyComplete").checked)data.energyChecks[rhythmDate]={signature:s.signature,reference:ref};else delete data.energyChecks[rhythmDate];
+ if(!persist()){if(old===undefined)delete data.energyChecks[rhythmDate];else data.energyChecks[rhythmDate]=old}renderEnergy();
 };
 function calendarText(now=new Date()){
  const stamp=now.toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z"),localMinute=now.getHours()*60+now.getMinutes(),lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Perte de poids//Rappels repas//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
@@ -704,3 +815,4 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&appUnlocke
 window.addEventListener("storage",e=>{if(e.key===PIN_KEY){pinRecord=read(PIN_KEY,null);showLock()}});
 if(document.body)showLock();
 setInterval(checkRoutineReminders,20000);
+setInterval(()=>{if(page==="routines"&&rhythmDate===today()&&!document.hidden)renderRhythm()},60000);

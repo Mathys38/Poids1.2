@@ -54,3 +54,34 @@ input:not([type=checkbox]),select{border-radius:15px;background:var(--soft);bord
 .meal-row .composition-label,.recipe-option .composition-label{display:block!important;font-size:11px!important;line-height:1.45;color:var(--primary);font-weight:650;margin-top:6px;overflow-wrap:anywhere}.meal-row .composition-tip,.recipe-option .composition-tip{display:block!important;font-size:11px!important;color:var(--muted);font-weight:500;line-height:1.45;margin-top:3px}
 .reminder-feature .feature-icon{background:var(--mint);color:var(--primary)}.routine-row{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px 0;border-bottom:1px solid var(--line)}.routine-row label{flex:1;display:flex;align-items:center;gap:7px;text-align:left;font-size:14px;color:var(--ink);font-weight:650;margin:0}.routine-row input[type=time]{width:118px;min-width:100px;padding:8px 7px;text-align:center}.routine-row input[type=checkbox]{margin:0}.meal-alert{display:flex;align-items:center;justify-content:space-between;gap:9px;border-radius:20px;padding:14px 16px;margin:6px 24px;background:var(--mint);border:1px solid var(--primary);color:var(--ink)}.meal-alert>div{flex:1;min-width:0}.meal-alert strong{color:var(--primary);font-size:14px}.meal-alert p{font-size:13px;margin-top:4px;line-height:1.4}.meal-alert[hidden]{display:none}
 @media(max-width:385px){.meal-alert{margin:6px 15px}.nutrition-card{padding:14px}.routine-row input[type=time]{width:108px;min-width:96px}}
+
+/* 1.9 — journal horaire sur 24 h et lecture énergétique */
+.rhythm-date-wrap{flex:1;min-width:0}.rhythm-date-wrap input{width:100%;margin:0;text-align:center;padding:9px 5px}
+.rhythm-week{margin:18px 0 12px}
+.rhythm-clock{width:min(100%,290px);aspect-ratio:1;position:relative;margin:22px auto 18px;border-radius:50%;background:radial-gradient(circle,var(--card) 0%,var(--card) 49%,var(--soft) 50%,var(--soft) 68%,var(--card) 69%)}
+.dial-ring{position:absolute;border:1px solid var(--line);border-radius:50%;pointer-events:none}
+.dial-ring-outer{inset:7%}.dial-ring-inner{inset:15%}
+.dial-hour{position:absolute;z-index:2;font-size:11px;font-weight:650;color:var(--muted);background:var(--card);border-radius:12px;padding:2px 3px;line-height:1.1}
+.dial-hour.top{top:0;left:50%;transform:translateX(-50%)}.dial-hour.right{right:0;top:50%;transform:translateY(-50%)}.dial-hour.bottom{bottom:0;left:50%;transform:translateX(-50%)}.dial-hour.left{left:0;top:50%;transform:translateY(-50%)}
+.rhythm-dots{position:absolute;inset:0}.rhythm-dot{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.rhythm-dot.logged,.rhythm-legend .legend-logged{background:var(--primary)}
+.rhythm-dot.reminder,.rhythm-legend .legend-reminder{background:#d59a50}
+.rhythm-dot.now{width:8px;height:8px;background:var(--ink);box-shadow:0 0 0 1px var(--card);border:0;z-index:3}
+.dial-center{position:absolute;inset:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;pointer-events:none}
+.dial-center small,.dial-center span{font-size:11px;color:var(--muted);line-height:1.3}
+.dial-center strong{font-size:clamp(23px,7vw,37px);letter-spacing:-1.6px;font-weight:750;line-height:1.04;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rhythm-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 15px;margin:12px 0 19px;font-size:11px;color:var(--muted);font-weight:600}
+.rhythm-legend span{display:inline-flex;align-items:center;gap:6px}.rhythm-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.next-reminder{background:var(--soft);border-radius:16px;padding:13px 15px;margin:13px 0;display:flex;flex-direction:column;gap:5px}
+.next-reminder span{font-size:11px;color:var(--muted);font-weight:650}.next-reminder strong{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.rhythm-events{margin:10px 0 4px}.rhythm-event{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rhythm-event .event-time{font-size:13px;font-weight:700;color:var(--primary);width:44px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.rhythm-event>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}.rhythm-event strong,.rhythm-event small{display:block}.rhythm-event strong{font-size:14px;line-height:1.35}.rhythm-event small{font-size:11px;color:var(--muted);margin-top:4px}.rhythm-event button{font-size:11px;flex-shrink:0}
+.energy-stat{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:19px;background:var(--soft);padding:17px 15px;margin:17px 0 0}.energy-stat>div{min-width:0;display:flex;flex-direction:column;gap:3px}.energy-stat strong{font-size:36px;font-weight:780;line-height:1.1;letter-spacing:-1.8px;font-variant-numeric:tabular-nums}.energy-stat>div>span{font-size:12px;color:var(--muted)}.energy-stat .chip{flex-shrink:0;font-size:10px}
+.energy-card .form-inline{align-items:stretch}.energy-card .form-inline input{min-width:0;flex:1;margin:0}.energy-card .form-inline button{flex-shrink:0;min-width:0;padding:8px 13px;font-size:12px}
+.energy-card .ready-filter{align-items:flex-start;font-size:12px;color:var(--ink);margin:16px 0 6px}.energy-card .ready-filter input{flex-shrink:0;margin:2px 0 0}
+.energy-result{padding:14px;margin:15px 0 0;background:var(--soft);border-radius:14px;font-size:13px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+#energyCheckBox[hidden]{display:none}
+.entry-edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.entry-edit label{font-size:11px;margin:0;color:var(--muted);display:block}.entry-edit input{font-size:14px;padding:8px 6px;min-width:0;width:100%;margin:4px 0 0;text-align:center}
+@media(max-width:365px){.rhythm-clock{width:min(100%,255px)}.energy-stat{padding:14px 12px}.energy-card .form-inline{flex-wrap:wrap}.energy-card .form-inline input{flex:1 1 100%}.energy-card .form-inline button{width:100%}.entry-edit{grid-template-columns:1fr}}
