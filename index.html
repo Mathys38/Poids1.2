@@ -3,282 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16734b">
+<meta name="theme-color" content="#101f29">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Objectif Mathys Maneta">
+<meta name="apple-mobile-web-app-title" content="Objectif Mathys">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Objectif Mathys Maneta</title>
-<style>
-:root{--bg:#f4f7f4;--card:#fff;--text:#17251d;--muted:#66756b;--line:#e1e9e2;--green:#16734b;--green2:#e1f3e8;--orange:#d78b36;--shadow:0 8px 26px #173a2510}
-[data-theme="dark"]{--bg:#101914;--card:#19251e;--text:#edf5ef;--muted:#a7b6aa;--line:#2c3b31;--green:#69c28f;--green2:#203b2c;--orange:#e7ad62;--shadow:0 8px 26px #0003}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
-header{padding:24px 18px 18px;background:linear-gradient(135deg,#145b3e,#24915c);color:white;border-radius:0 0 25px 25px}
- .top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:11px;letter-spacing:1.4px;font-weight:800;opacity:.95;display:flex;align-items:center;gap:9px}.brand-mark{width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#ffffff,#d8f6e5);color:#176442;display:inline-flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;letter-spacing:-1px;box-shadow:0 4px 12px #062d1b40}.header-title{font-size:27px;font-weight:800;margin:8px 0 4px}.sub{opacity:.85;font-size:13px}
-main{max-width:760px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow);margin-bottom:12px}.wide{grid-column:1/-1}.label{font-size:12px;color:var(--muted);font-weight:650}.big{font-size:28px;font-weight:800;margin:5px 0}.unit{font-size:13px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.progress{height:9px;background:var(--line);border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;background:var(--green);border-radius:20px;width:0%}.muted{color:var(--muted);font-size:12px;line-height:1.45}h2{font-size:18px;margin:2px 0 12px}h3{font-size:14px;margin:0 0 8px}button,.btn{border:0;border-radius:12px;background:var(--green);color:white;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}button.secondary{background:var(--green2);color:var(--green)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button.small{padding:8px 11px;font-size:12px}input,select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;margin:5px 0 10px}label{font-size:12px;color:var(--muted);font-weight:650}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:flex-start;gap:2px;overflow-x:auto;white-space:nowrap;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5;-webkit-overflow-scrolling:touch}.tab{background:none;color:var(--muted);padding:7px 8px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;flex:1 0 58px}.tab b{font-size:18px}.tab.active{color:var(--green)}.section{display:none}.section.active{display:block}.list{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:10px}.list:last-child{border:0}.pill{border-radius:30px;background:var(--green2);color:var(--green);font-size:11px;padding:5px 9px;font-weight:700}.meal{font-size:13px;color:var(--muted)}.meal strong{color:var(--text);display:block;font-size:14px;margin-bottom:3px}.notice{background:#fff5e8;color:#80511c;border:1px solid #f0d7b5;padding:12px;border-radius:13px;font-size:12px;line-height:1.45}[data-theme="dark"] .notice{background:#392b1b;color:#f2d5a9;border-color:#59442a}
-.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.calendar-head button{flex:0 0 auto}.calendar-head strong{min-width:0}.meat-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.meat-option{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:13px;color:var(--text)}.meat-option input{width:auto;margin:0;accent-color:var(--green)}.calendar-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.calendar-head strong{font-size:14px;text-align:center;flex:1}
-.day-card{border:1px solid var(--line);border-radius:15px;padding:12px;margin:9px 0;background:var(--bg)}
-.day-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800}
-.meal-row{padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.4}
-.meal-row b{display:block;color:var(--green);font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
-.shopping{columns:2;column-gap:22px;padding-left:18px;font-size:13px;line-height:1.8}
-canvas{width:100%;height:180px}.empty{color:var(--muted);font-size:13px;padding:10px 0}
-</style>
+<link rel="stylesheet" href="style.css">
+<title>Objectif Mathys Maneta — 1.3</title>
 </head>
 <body>
-<header>
- <div class="top"><div class="brand"><span class="brand-mark">M</span> TON COACH PERSONNEL</div><button class="small" id="themeBtn" aria-label="Changer le thème">☾ / ☀</button></div>
- <div class="header-title">Objectif Mathys Maneta</div><div class="sub">Un pas après l’autre. Des habitudes qui durent.</div>
-</header>
+<div class="shell">
+<header class="topbar"><div class="identity"><img src="icon-192.png" alt="" width="42" height="42"><div><strong>Objectif Mathys</strong><small>Maneta · v1.3</small></div></div><button id="themeBtn" class="icon-btn" aria-label="Changer le thème" title="Changer le thème">☾</button></header>
 <main>
-<section id="home" class="section active">
- <div class="grid">
-  <div class="card"><div class="label">POIDS ACTUEL</div><div class="big" id="currentWeight">120,0 <span class="unit">kg</span></div><div class="muted" id="weightChange">Point de départ</div></div>
-  <div class="card"><div class="label">OBJECTIF</div><div class="big">80 <span class="unit">kg</span></div><div class="muted" id="remaining">40 kg à parcourir</div></div>
-  <div class="card wide"><div class="row"><h2>Ta progression</h2><span class="pill" id="progressPct">0 %</span></div><div class="progress"><div class="bar" id="weightBar"></div></div><div class="row muted"><span>120 kg</span><span>80 kg</span></div></div>
-  <div class="card"><div class="label">PAS DU JOUR</div><div class="big" id="stepsToday">0</div><div class="unit">pas · objectif 6 000</div><div class="progress"><div class="bar" id="stepsBar"></div></div></div>
-  <div class="card"><div class="label">EAU DU JOUR</div><div class="big" id="waterToday">0,0 <span class="unit">L</span></div><div class="unit">suivi indicatif</div><div class="progress"><div class="bar" id="waterBar"></div></div></div>
-  <div class="card wide"><h2>Ton cap du jour</h2><div class="row"><div><div class="big" style="font-size:23px">2 500 kcal</div><div class="muted">Repère initial indicatif, à personnaliser avec un professionnel de santé.</div></div><span class="pill">Sans poisson</span></div></div>
-  <div class="card wide"><h2>Petites actions</h2><div class="list"><span>🥾 Marche tranquille</span><span class="pill">20–30 min</span></div><div class="list"><span>🥗 Prévoir des repas équilibrés</span><span class="pill">Chaque jour</span></div><div class="list"><span>⚖️ Pesée</span><span class="pill">1–2 fois / semaine</span></div></div>
+<section id="home" class="page active">
+ <div class="page-head"><p class="eyebrow" id="todayLabel"></p><h1>Salut, Mathys.</h1><p>Un jour à la fois.</p></div>
+ <div class="hero"><div class="hero-top"><span>TON PARCOURS</span><button class="hero-link" data-go="weight">Ajouter une pesée <span>↗</span></button></div><div class="hero-weight"><span id="currentWeight">120</span> <small>kg</small></div><p id="weightChange">Point de départ</p><div class="hero-track"><i id="weightBar"></i></div><div class="hero-bottom"><span id="startLabel">Départ 120 kg</span><strong id="progressPct">0 %</strong><span id="goalLabel">Objectif 80 kg</span></div></div>
+ <div class="section-title"><h2>Ta journée</h2><span id="dayShort"></span></div>
+ <div class="tiles">
+  <button class="tile" data-go="walk"><span class="tile-icon mint">↟</span><span class="tile-title">Marche</span><span class="tile-number" id="stepsToday">0</span><span class="tile-caption">pas / <span id="homeStepGoal">6 000</span></span><span class="track"><i id="stepsBar"></i></span></button>
+  <button class="tile" data-go="water"><span class="tile-icon blue">◒</span><span class="tile-title">Hydratation</span><span class="tile-number" id="waterToday">0 L</span><span class="tile-caption">eau enregistrée</span><span class="track water"><i id="waterBar"></i></span></button>
  </div>
- <div class="notice">Cette application est un outil de suivi, pas un dispositif médical. Une perte de 40 kg mérite un accompagnement médical. Évite les régimes extrêmes ; vise une progression graduelle.</div>
+ <button class="feature" data-go="calendar"><span class="feature-icon">▦</span><span><strong>Mon menu de la semaine</strong><small id="todayMeal">Voir les repas et les courses</small></span><span class="chevron">›</span></button>
+ <button class="feature" data-go="food"><span class="feature-icon alt">＋</span><span><strong>Journal alimentaire</strong><small id="foodHome">Noter mes repas</small></span><span class="chevron">›</span></button>
+ <p class="support">Ton objectif est personnel. Avance à ton rythme, mange suffisamment et adapte tes habitudes avec un professionnel de santé.</p>
 </section>
-<section id="weight" class="section">
- <div class="card"><h2>Enregistrer ton poids</h2><label for="weightInput">Poids (kg)</label><input id="weightInput" type="number" min="30" max="300" step="0.1" placeholder="Ex. 119,5"><label for="weightDate">Date</label><input id="weightDate" type="date"><button id="saveWeight">Enregistrer la pesée</button></div>
- <div class="card"><h2>Historique</h2><canvas id="weightChart" width="640" height="250"></canvas><div id="weightHistory"></div></div>
+<section id="walk" class="page">
+ <div class="page-head"><p class="eyebrow">ACTIVITÉ</p><h1>Ma marche</h1><p>Chaque promenade compte.</p></div>
+ <div class="card walk-hero"><div class="row"><h2>Pas du jour</h2><span class="chip">Aujourd’hui</span></div><div class="ring" id="stepRing"><div><strong id="walkSteps">0</strong><span>pas</span><small id="stepPercent">0 %</small></div></div><p id="stepRemaining" class="center muted"></p><div class="quick-actions"><button data-add-steps="500">+500</button><button data-add-steps="1000">+1 000</button><button data-add-steps="2000">+2 000</button></div><p class="helper">Ajoute uniquement des pas réellement effectués.</p></div>
+ <div class="card"><h2>Saisir mon total</h2><form id="walkForm"><label for="stepsInput">Pas aujourd’hui</label><input id="stepsInput" type="number" min="0" max="100000" step="1" required inputmode="numeric"><div class="form-grid"><div><label for="walkMinutes">Minutes marchées</label><input id="walkMinutes" type="number" min="0" max="1440" step="1" inputmode="numeric"></div><div><label for="walkKm">Distance (km)</label><input id="walkKm" type="number" min="0" max="100" step="0.1" inputmode="decimal"></div></div><button class="primary" type="submit">Enregistrer ma marche</button></form></div>
+ <div class="card"><h2>Objectif quotidien</h2><form id="stepGoalForm"><label for="stepGoalInput">Nombre de pas souhaité</label><div class="form-inline"><input id="stepGoalInput" type="number" min="1" max="100000" step="1" required inputmode="numeric"><button class="primary" type="submit">Enregistrer</button></div></form><p class="helper">Choisis un objectif confortable, sans obligation de le dépasser.</p></div>
+ <div class="card"><h2>Les 7 derniers jours</h2><div id="walkHistory" class="walk-chart"></div></div><p class="support">Les pas sont saisis manuellement depuis Santé ou ta montre. L’application web ne lit pas Apple Santé et ne compte pas les pas en continu.</p>
 </section>
-<section id="walk" class="section">
- <div class="card"><h2>Ta marche</h2><div class="big" id="walkSteps">0 <span class="unit">pas</span></div><div class="muted">Saisis le nombre de pas affiché par ton iPhone ou ton podomètre.</div><label for="stepsInput">Pas aujourd'hui</label><input id="stepsInput" type="number" min="0" max="100000" step="100" placeholder="Ex. 4200"><div class="formgrid"><div><label for="walkMinutes">Minutes marchées</label><input id="walkMinutes" type="number" min="0" max="600" placeholder="30"></div><div><label for="walkKm">Distance (km)</label><input id="walkKm" type="number" min="0" max="100" step="0.1" placeholder="2,4"></div></div><button id="saveWalk">Enregistrer ma marche</button></div>
- <div class="card"><h2>Progression de la marche</h2><div class="row"><span class="muted">Objectif initial</span><strong>6 000 pas / jour</strong></div><div class="progress"><div class="bar" id="walkBar"></div></div><p class="muted">Commence à ton niveau actuel. Augmente progressivement si tu te sens bien ; fractionne en plusieurs petites sorties si besoin.</p></div>
- <div class="notice">L'application ne lit pas automatiquement les données Apple Santé. Pour l'instant, reporte ici les pas affichés dans Santé ou sur ta montre.</div>
-</section>
-<section id="food" class="section">
- <div class="card"><h2>Journal alimentaire</h2><div class="row"><div><div class="big" id="foodTotal">0 <span class="unit">kcal</span></div><div class="muted">Calories saisies aujourd'hui</div></div><span class="pill">Repère : 2 500 kcal</span></div><div class="progress"><div class="bar" id="foodBar"></div></div><label for="foodName">Aliment / repas</label><input id="foodName" placeholder="Ex. poulet, riz, légumes"><div class="formgrid"><div><label for="foodCalories">Calories (kcal)</label><input id="foodCalories" type="number" min="0" max="5000" placeholder="450"></div><div><label for="foodMeal">Moment</label><select id="foodMeal"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Collation</option><option>Dîner</option></select></div></div><button id="addFood">Ajouter au journal</button><div id="foodList"></div></div>
- <div class="card"><h2>Idées petit budget sans poisson</h2><div class="list"><div class="meal"><strong>Petit-déjeuner</strong>Flocons d'avoine, lait, fruit, œufs</div><span class="pill">Simple</span></div><div class="list"><div class="meal"><strong>Déjeuner</strong>Poulet, riz, légumes surgelés</div><span class="pill">Économique</span></div><div class="list"><div class="meal"><strong>Dîner</strong>Lentilles, œufs, carottes, pain complet</div><span class="pill">Végétal + protéines</span></div></div>
-</section>
-
-<section id="calendar" class="section">
- <div class="card">
-  <h2>Calendrier des repas</h2>
-  <p class="muted">Des menus économiques, sans poisson, avec des repas variés. Le menu change automatiquement chaque semaine.</p>
-  <div class="calendar-head">
-   <button class="ghost small" id="prevWeek">‹</button>
-   <strong id="weekLabel">Cette semaine</strong>
-   <button class="secondary small" id="nextWeek">Semaine suivante ›</button>
-  </div>
-  <div class="muted" id="weekHint">7 jours de menus à venir</div>
-  <div class="card" style="margin-top:14px">
-   <h3>Choisir les viandes de la semaine</h3>
-   <p class="muted">Coche une ou plusieurs viandes. Les repas concernés seront adaptés pour la semaine affichée.</p>
-   <div class="meat-options" id="meatOptions">
-    <label class="meat-option"><input type="checkbox" value="Poulet"> Poulet</label>
-    <label class="meat-option"><input type="checkbox" value="Dinde"> Dinde</label>
-    <label class="meat-option"><input type="checkbox" value="Bœuf"> Bœuf</label>
-    <label class="meat-option"><input type="checkbox" value="Porc"> Porc</label>
-    <label class="meat-option"><input type="checkbox" value="Veau"> Veau</label>
-   </div>
-   <div class="calendar-actions">
-    <button id="applyMeat">Appliquer à cette semaine</button>
-    <button class="ghost small" id="resetMeat">Réinitialiser</button>
-   </div>
-   <p class="muted" id="meatStatus" aria-live="polite"></p>
-  </div>
-  <div id="mealCalendar"></div>
+<section id="calendar" class="page">
+ <div class="page-head"><p class="eyebrow">NUTRITION</p><h1>Mes menus</h1><p>Des idées simples, économiques et sans poisson.</p></div>
+ <div class="card week-card">
+  <div class="week-nav"><button id="prevWeek" class="icon-btn" aria-label="Semaine précédente">‹</button><div><h2 id="weekLabel">Cette semaine</h2><p id="weekHint" class="muted"></p></div><button id="nextWeek" class="icon-btn" aria-label="Semaine suivante">›</button></div>
+  <div class="segmented"><button id="currentWeekBtn">Cette semaine</button><button id="nextWeekBtn">Semaine prochaine</button></div>
  </div>
- <div class="card">
-  <h2>Liste de courses de la semaine</h2>
-  <p class="muted">À adapter selon les quantités, ton appétit et ce que tu as déjà chez toi.</p>
-  <ul class="shopping" id="shoppingList"></ul>
- </div>
- <div class="notice">Les portions et calories sont à ajuster selon ta faim et ton suivi. Ce calendrier donne des idées de repas, pas une prescription médicale.</div>
+ <div class="card"><div class="row"><h2>Mes viandes</h2><span class="chip" id="meatCount"></span></div><p class="muted">Choisis les viandes que tu veux cette semaine. Sans sélection, les menus seront sans viande.</p><div class="meat-options" id="meatOptions"></div><button class="primary" id="applyMeat">Appliquer mes choix</button><button id="resetMeat" class="text-btn">Rétablir la sélection par défaut</button><p class="helper" id="meatStatus" aria-live="polite"></p></div>
+ <div class="section-title"><h2>Planning</h2><button class="text-btn" id="jumpShop">Liste de courses ↓</button></div>
+ <div id="mealCalendar"></div>
+ <div class="card" id="shoppingCard"><div class="row"><h2>Liste de courses</h2><span id="shopCount" class="chip"></span></div><p class="muted">Coche ce que tu as déjà acheté. Ajuste les quantités à tes repas.</p><div id="shoppingList"></div></div>
+ <p class="support">Les menus sont des idées à adapter à ta faim et à tes besoins, pas un régime prescrit. Les collations sont facultatives selon ta faim.</p>
 </section>
-<section id="water" class="section">
- <div class="card"><h2>Hydratation</h2><div class="big" id="waterBig">0,0 L</div><div class="progress"><div class="bar" id="waterProgress"></div></div><p class="muted">Repère visuel : 2 L, à adapter à la soif, à la chaleur, à l'activité et aux éventuelles consignes médicales.</p><div class="row"><button id="water250" class="secondary">+ 250 ml</button><button id="water500" class="secondary">+ 500 ml</button><button id="waterReset" class="ghost">Remettre à zéro</button></div></div>
- <div class="card"><h2>Conseil</h2><p class="muted">Garde une bouteille à portée de main. L'eau reste le meilleur choix au quotidien. Ne te force pas à boire excessivement.</p></div>
+<section id="food" class="page">
+ <div class="page-head"><p class="eyebrow">NUTRITION</p><h1>Mon journal</h1><p>Garde une trace de ce que tu manges.</p></div>
+ <div class="card"><h2>Aujourd’hui</h2><div class="stat-large" id="foodTotal">0</div><p class="muted">kcal renseignées · saisie facultative</p><div id="foodList"></div></div>
+ <div class="card"><h2>Ajouter un repas</h2><form id="foodForm"><label for="foodName">Aliment ou repas</label><input id="foodName" required maxlength="160" placeholder="Ex. poulet, riz et légumes"><label for="foodMeal">Moment</label><select id="foodMeal"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Collation</option><option>Dîner</option></select><label for="foodCalories">Calories (si connues)</label><input id="foodCalories" type="number" min="0" max="10000" step="1" inputmode="numeric" placeholder="Facultatif"><button class="primary" type="submit">Ajouter au journal</button></form></div><button class="feature" data-go="calendar"><span class="feature-icon">▦</span><span><strong>Voir mes menus</strong><small>Préparer mes repas à l’avance</small></span><span class="chevron">›</span></button>
 </section>
-<section id="progress" class="section">
- <div class="card"><h2>Bilan personnel</h2><div class="list"><span>Poids de départ</span><strong>120 kg</strong></div><div class="list"><span>Dernier poids enregistré</span><strong id="summaryWeight">120 kg</strong></div><div class="list"><span>Poids perdu</span><strong id="summaryLost">0 kg</strong></div><div class="list"><span>Reste à perdre pour l'objectif</span><strong id="summaryRemaining">40 kg</strong></div><div class="list"><span>Jours suivis</span><strong id="daysTracked">0</strong></div></div>
- <div class="card"><h2>Réglages</h2><label for="startWeight">Poids de départ (kg)</label><input id="startWeight" type="number" value="120" min="30" max="300" step="0.1"><label for="goalWeight">Objectif (kg)</label><input id="goalWeight" type="number" value="80" min="30" max="300" step="0.1"><button id="saveGoals">Enregistrer les objectifs</button><p class="muted">Tes données restent enregistrées dans le stockage local de ce navigateur sur cet appareil. Elles ne sont pas synchronisées entre appareils.</p><button class="ghost" id="exportData">Exporter mes données (JSON)</button> <button class="ghost" id="clearData">Effacer toutes mes données</button></div>
+<section id="weight" class="page">
+ <div class="page-head"><button class="text-btn back" data-go="home">‹ Accueil</button><h1>Mon poids</h1><p>Observe la tendance dans le temps.</p></div>
+ <div class="card"><div class="row"><h2>Évolution</h2><span class="chip" id="weightLatest"></span></div><canvas id="weightChart" aria-label="Courbe des pesées" role="img"></canvas><div class="helper">Dernières pesées enregistrées</div><div id="weightHistory"></div></div>
+ <div class="card"><h2>Nouvelle pesée</h2><form id="weightForm"><label for="weightInput">Poids (kg)</label><input id="weightInput" type="number" min="30" max="300" step="0.1" required inputmode="decimal" placeholder="120,0"><label for="weightDate">Date</label><input id="weightDate" type="date" required><button class="primary" type="submit">Enregistrer la pesée</button></form></div>
+</section>
+<section id="water" class="page">
+ <div class="page-head"><button class="text-btn back" data-go="home">‹ Accueil</button><h1>Mon eau</h1><p>Note ton hydratation sans te forcer.</p></div>
+ <div class="card water-hero"><div class="row"><h2>Aujourd’hui</h2><span class="chip">Eau</span></div><div class="water-drop"><strong id="waterBig">0 L</strong></div><div class="quick-actions"><button data-add-water="250">+250 ml</button><button data-add-water="500">+500 ml</button><button id="undoWater">Annuler</button></div><button id="waterReset" class="text-btn">Remettre à zéro aujourd’hui</button></div><p class="support">Adapte tes boissons à ta soif, à la chaleur, à ton activité et aux conseils de ton médecin.</p>
+</section>
+<section id="progress" class="page">
+ <div class="page-head"><p class="eyebrow">MON ESPACE</p><h1>Mon bilan</h1><p>Retrouve tes progrès et tes réglages.</p></div>
+ <div class="card"><h2>Mon parcours</h2><div class="detail"><span>Poids de départ</span><strong id="summaryStart">120 kg</strong></div><div class="detail"><span>Dernière pesée</span><strong id="summaryWeight">120 kg</strong></div><div class="detail"><span>Évolution depuis le départ</span><strong id="summaryLost">0 kg</strong></div><div class="detail"><span>Objectif choisi</span><strong id="summaryGoal">80 kg</strong></div><button class="primary" data-go="weight">Voir mes pesées</button></div>
+ <button class="feature" data-go="water"><span class="feature-icon alt">◒</span><span><strong>Hydratation</strong><small>Mes boissons aujourd’hui</small></span><span class="chevron">›</span></button>
+ <div class="card"><h2>Mes objectifs</h2><form id="goalsForm"><label for="startWeight">Poids de départ (kg)</label><input id="startWeight" type="number" min="30" max="300" step="0.1" required><label for="goalWeight">Objectif (kg)</label><input id="goalWeight" type="number" min="30" max="300" step="0.1" required><button class="primary" type="submit">Enregistrer</button></form></div>
+ <div class="card"><h2>Mes données</h2><p class="muted">Conservées sur cet appareil, sans compte ni synchronisation. Exporte une sauvegarde avant de supprimer l’application.</p><button class="secondary full" id="exportData">Exporter mes données</button><button class="text-btn danger" id="clearData">Effacer toutes mes données</button></div><p class="support">Objectif Mathys Maneta · Version 1.3 · Application web personnelle, sans dispositif médical.</p>
 </section>
 </main>
-<nav class="tabs">
- <button class="tab active" data-tab="home"><b>⌂</b>Accueil</button>
- <button class="tab" data-tab="weight"><b>⚖</b>Poids</button>
- <button class="tab" data-tab="walk"><b>♧</b>Marche</button>
- <button class="tab" data-tab="food"><b>♨</b>Journal</button>
- <button class="tab" data-tab="calendar"><b>▦</b>Menus</button>
- <button class="tab" data-tab="water"><b>◉</b>Eau</button>
- <button class="tab" data-tab="progress"><b>↗</b>Bilan</button>
+<nav class="tabs" aria-label="Navigation principale">
+ <button class="tab active" data-go="home"><span class="nav-icon">⌂</span><span>Accueil</span></button>
+ <button class="tab" data-go="walk"><span class="nav-icon">↟</span><span>Marche</span></button>
+ <button class="tab" data-go="calendar"><span class="nav-icon">▦</span><span>Menus</span></button>
+ <button class="tab" data-go="food"><span class="nav-icon">▤</span><span>Journal</span></button>
+ <button class="tab" data-go="progress"><span class="nav-icon">◫</span><span>Bilan</span></button>
 </nav>
-<script>
-const KEY='objectif80kg_v1';
-const today=()=>new Date().toISOString().slice(0,10);
-const initial={start:120,goal:80,weights:[],daily:{},foods:{}};
-let data=load();
-function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return {...initial}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function day(){if(!data.daily[today()])data.daily[today()]={steps:0,minutes:0,km:0,water:0};return data.daily[today()]}
-function latest(){return data.weights.length?data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1).kg:data.start}
-function fmt(n,d=1){return Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d})}
-
-// Menus hebdomadaires : rotation automatique selon la semaine de l'année.
-let weekOffset = 0;
-const menuCycles = [
-[
-["Porridge avoine, lait et banane","Poulet, riz et légumes surgelés","Yaourt nature et pomme","Omelette, pommes de terre et salade"],
-["Fromage blanc, flocons d'avoine et poire","Chili de haricots rouges et riz","Fruit et poignée d'amandes","Dinde, semoule et courgettes"],
-["2 œufs, pain complet et fruit","Pâtes au poulet et sauce tomate","Fromage blanc","Lentilles aux carottes et œuf"],
-["Yaourt, avoine et fruits","Boulettes de dinde, pommes de terre et haricots verts","Banane","Riz sauté aux œufs et légumes"],
-["Tartines de fromage frais et fruit","Salade de lentilles, œufs et crudités","Yaourt nature","Poulet au four, semoule et légumes"],
-["Pancakes à l'avoine et fromage blanc","Wrap de poulet et crudités","Pomme et quelques noix","Gratin de pommes de terre, jambon et légumes"],
-["Œufs brouillés, pain complet et fruit","Riz, pois chiches et légumes épicés","Fromage blanc et fruit","Steak haché maigre, purée et salade"]
-],
-[
-["Fromage blanc, avoine et pomme","Poulet paprika, boulgour et carottes","Fruit de saison","Omelette aux légumes et pain complet"],
-["Pain complet, œufs et orange","Salade de pâtes au poulet et maïs","Yaourt nature","Dahl de lentilles corail et riz"],
-["Porridge à la banane","Hachis de dinde, pommes de terre et légumes","Pomme","Pois chiches, semoule et légumes"],
-["Yaourt et muesli nature","Poulet tomate, riz et brocoli","Fruit","Soupe de légumes, tartines et œufs"],
-["Œufs durs, pain complet et kiwi","Bowl riz, haricots rouges et poulet","Fromage blanc","Pâtes sauce tomate et boulettes maigres"],
-["Flocons d'avoine, lait et poire","Wrap de dinde, crudités et yaourt","Banane","Lentilles, carottes et pommes de terre"],
-["Fromage blanc et tartines","Poulet rôti, semoule et légumes","Fruit et amandes","Omelette pommes de terre et salade"]
-],
-[
-["Porridge pomme-cannelle","Riz, poulet et ratatouille","Yaourt nature","Soupe épaisse de lentilles et pain complet"],
-["Œufs et tartines","Pâtes au thon remplacé par poulet, tomate et légumes","Fruit","Poêlée de pommes de terre, dinde et haricots verts"],
-["Fromage blanc, avoine et banane","Chili de dinde et haricots rouges","Pomme","Salade composée, œufs et pain complet"],
-["Yaourt, muesli et fruit","Poulet curry doux, riz et légumes","Fruit","Gratin de courgettes, jambon et pommes de terre"],
-["Pain complet, fromage frais et œuf","Boulettes maigres, semoule et légumes","Fromage blanc","Pois chiches mijotés à la tomate"],
-["Pancakes avoine-banane","Poulet froid, pommes de terre et crudités","Fruit","Riz aux œufs et petits pois"],
-["Œufs brouillés et pain complet","Lentilles, carottes et dinde","Yaourt","Poulet au four et légumes rôtis"]
-]
-];
-const shoppingItems = [
-["Flocons d'avoine","Lait","Œufs","Poulet ou dinde","Riz","Pâtes","Lentilles","Pois chiches","Haricots rouges","Pommes de terre","Semoule ou boulgour","Yaourts nature / fromage blanc","Pain complet","Légumes surgelés ou de saison","Fruits de saison","Tomates concassées","Crudités / salade","Amandes ou noix (facultatif)"],
-["Flocons d'avoine","Lait","Œufs","Poulet","Dinde hachée","Riz","Boulgour","Pâtes","Lentilles corail","Pois chiches","Haricots rouges","Pommes de terre","Yaourts nature","Pain complet","Légumes variés","Fruits de saison","Sauce tomate","Maïs (facultatif)"],
-["Avoine","Lait","Œufs","Poulet","Dinde","Riz","Pâtes","Lentilles","Pois chiches","Haricots rouges","Pommes de terre","Semoule","Fromage blanc","Pain complet","Courgettes","Carottes","Brocoli ou légumes surgelés","Fruits de saison","Tomates concassées"]
-];
-function mondayOf(date){
- const d=new Date(date); d.setHours(12,0,0,0);
- const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return d;
-}
-function dateKey(d){return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});}
-function weekNumber(d){
- const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
- x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));
- const yearStart=new Date(Date.UTC(x.getUTCFullYear(),0,1));
- return Math.ceil((((x-yearStart)/86400000)+1)/7);
-}
-function renderCalendar(){
- const start=mondayOf(new Date()); start.setDate(start.getDate()+weekOffset*7);
- const end=new Date(start); end.setDate(end.getDate()+6);
- const cycle=menuCycles[((weekNumber(start)-1)%menuCycles.length+menuCycles.length)%menuCycles.length];
- const labels=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
- document.getElementById('weekLabel').textContent=weekOffset===0?"Cette semaine":weekOffset===1?"Semaine prochaine":weekOffset===-1?"Semaine précédente":"Semaine du "+dateKey(start);
- document.getElementById('weekHint').textContent=dateKey(start)+" – "+dateKey(end)+" · menus renouvelés chaque semaine";
- document.getElementById('prevWeek').disabled=weekOffset<=-4;
- document.getElementById('nextWeek').disabled=weekOffset>=1;
- document.getElementById('mealCalendar').innerHTML=cycle.map((meals,i)=>{
-  const d=new Date(start);d.setDate(d.getDate()+i);
-  return `<div class="day-card"><div class="day-title"><span>${labels[i]}</span><span class="pill">${dateKey(d)}</span></div>
-  <div class="meal-row"><b>Petit-déjeuner</b>${meals[0]}</div>
-  <div class="meal-row"><b>Déjeuner</b>${meals[1]}</div>
-  <div class="meal-row"><b>Collation</b>${meals[2]}</div>
-  <div class="meal-row"><b>Dîner</b>${meals[3]}</div></div>`;
- }).join('');
- document.getElementById('shoppingList').innerHTML=shoppingItems[((weekNumber(start)-1)%shoppingItems.length+shoppingItems.length)%shoppingItems.length].map(x=>`<li>${x}</li>`).join('');
-}
-document.getElementById('prevWeek').addEventListener('click',()=>{weekOffset=Math.max(-4,weekOffset-1);renderCalendar()});
-document.getElementById('nextWeek').addEventListener('click',()=>{weekOffset=Math.min(1,weekOffset+1);renderCalendar()});
-
-
-const meatStorageKey = 'objectifMathys_meats_v1';
-let weeklyMeats = (()=>{try{return JSON.parse(localStorage.getItem(meatStorageKey)||'{}')}catch(e){return {}}})();
-const meatLabels = ["Poulet","Dinde","Bœuf","Porc","Veau"];
-function getCalendarStart(){
- const start=mondayOf(new Date()); start.setDate(start.getDate()+weekOffset*7); return start;
-}
-function renderCalendar(){
- const start=getCalendarStart(), end=new Date(start); end.setDate(end.getDate()+6);
- const cycleIndex=((weekNumber(start)-1)%menuCycles.length+menuCycles.length)%menuCycles.length;
- const cycle=menuCycles[cycleIndex], labels=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
- const key=weekKey(start), chosen=weeklyMeats[key]||[];
- document.getElementById('weekLabel').textContent=weekOffset===0?"Cette semaine":weekOffset===1?"Semaine prochaine":weekOffset===-1?"Semaine précédente":"Semaine du "+dateKey(start);
- document.getElementById('weekHint').textContent=dateKey(start)+" – "+dateKey(end)+" · menus renouvelés chaque semaine";
- document.getElementById('prevWeek').disabled=weekOffset<=-4;
- document.getElementById('nextWeek').disabled=weekOffset>=1;
- document.querySelectorAll('#meatOptions input[type="checkbox"]').forEach(cb=>cb.checked=chosen.includes(cb.value));
- document.getElementById('meatStatus').textContent=chosen.length ? "Sélection actuelle : "+chosen.join(", ")+"." : "Aucune préférence enregistrée : les viandes du menu varié sont conservées.";
- let meatMealIndex=0;
- const meatWord = chosen.length ? chosen : [];
- function adaptMeal(meal){
-  if(!meatWord.length) return meal;
-  const selected=meatWord[meatMealIndex++ % meatWord.length];
-  const protein={"Poulet":"poulet","Dinde":"dinde","Bœuf":"bœuf maigre","Porc":"porc maigre","Veau":"veau"}[selected];
-  return meal.replace(/boulettes de dinde/ig,"boulettes de "+protein)
-   .replace(/hachis de dinde/ig,"hachis de "+protein)
-   .replace(/steak haché maigre/ig,"steak haché de "+protein)
-   .replace(/poulet/ig,protein).replace(/dinde/ig,protein)
-   .replace(/jambon/ig,selected==="Porc"?"jambon":protein);
- }
- document.getElementById('mealCalendar').innerHTML=cycle.map((meals,i)=>{
-  const d=new Date(start);d.setDate(d.getDate()+i);
-  const updated=meals.slice();
-  if(chosen.length){updated[1]=adaptMeal(updated[1]);updated[3]=adaptMeal(updated[3]);}
-  return `<div class="day-card"><div class="day-title"><span>${labels[i]}</span><span class="pill">${dateKey(d)}</span></div>
-  <div class="meal-row"><b>Petit-déjeuner</b>${updated[0]}</div>
-  <div class="meal-row"><b>Déjeuner</b>${updated[1]}</div>
-  <div class="meal-row"><b>Collation</b>${updated[2]}</div>
-  <div class="meal-row"><b>Dîner</b>${updated[3]}</div></div>`;
- }).join('');
- const list=shoppingItems[cycleIndex].slice();
- if(chosen.length) list.unshift("Viandes choisies : "+chosen.join(", "));
- document.getElementById('shoppingList').innerHTML=list.map(x=>`<li>${x}</li>`).join('');
-}
-document.getElementById('applyMeat').addEventListener('click',()=>{
- const selected=[...document.querySelectorAll('#meatOptions input:checked')].map(x=>x.value);
- weeklyMeats[weekKey(getCalendarStart())]=selected;
- localStorage.setItem(meatStorageKey,JSON.stringify(weeklyMeats));
- renderCalendar();
-});
-document.getElementById('resetMeat').addEventListener('click',()=>{
- delete weeklyMeats[weekKey(getCalendarStart())];
- localStorage.setItem(meatStorageKey,JSON.stringify(weeklyMeats));
- renderCalendar();
-});
-function render(){
- const w=latest(),lost=data.start-w,span=data.start-data.goal,pct=span>0?Math.max(0,Math.min(100,lost/span*100)):0,d=day(),foods=data.foods[today()]||[],total=foods.reduce((s,x)=>s+x.kcal,0);
- document.getElementById('currentWeight').innerHTML=fmt(w)+' <span class="unit">kg</span>';
- document.getElementById('weightChange').textContent=lost>0?fmt(lost)+' kg perdus depuis le départ':lost<0?fmt(-lost)+' kg au-dessus du départ':'Point de départ';
- document.getElementById('remaining').textContent=fmt(Math.max(0,w-data.goal))+' kg à parcourir';
- document.getElementById('progressPct').textContent=Math.round(pct)+' %';document.getElementById('weightBar').style.width=pct+'%';
- document.getElementById('stepsToday').textContent=(d.steps||0).toLocaleString('fr-FR');document.getElementById('walkSteps').innerHTML=(d.steps||0).toLocaleString('fr-FR')+' <span class="unit">pas</span>';
- let sp=Math.min(100,(d.steps||0)/6000*100);document.getElementById('stepsBar').style.width=sp+'%';document.getElementById('walkBar').style.width=sp+'%';
- document.getElementById('waterToday').innerHTML=fmt(d.water/1000)+' <span class="unit">L</span>';document.getElementById('waterBig').textContent=fmt(d.water/1000)+' L';document.getElementById('waterBar').style.width=Math.min(100,d.water/2000*100)+'%';document.getElementById('waterProgress').style.width=Math.min(100,d.water/2000*100)+'%';
- document.getElementById('foodTotal').innerHTML=total.toLocaleString('fr-FR')+' <span class="unit">kcal</span>';document.getElementById('foodBar').style.width=Math.min(100,total/2500*100)+'%';
- document.getElementById('foodList').innerHTML=foods.length?foods.map((f,i)=>`<div class="list"><div class="meal"><strong>${esc(f.name)}</strong>${esc(f.meal)}</div><span>${f.kcal} kcal <button class="ghost small" data-del-food="${i}">×</button></span></div>`).join(''):'<div class="empty">Aucun aliment enregistré aujourd’hui.</div>';
- document.getElementById('weightHistory').innerHTML=data.weights.length?data.weights.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="list"><span>${x.date}</span><strong>${fmt(x.kg)} kg</strong></div>`).join(''):'<div class="empty">Ajoute ta première pesée pour voir ton historique.</div>';
- document.getElementById('summaryWeight').textContent=fmt(w)+' kg';document.getElementById('summaryLost').textContent=fmt(lost)+' kg';document.getElementById('summaryRemaining').textContent=fmt(Math.max(0,w-data.goal))+' kg';
- document.getElementById('daysTracked').textContent=Object.keys(data.daily).length;
- drawChart();
-}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function drawChart(){const c=document.getElementById('weightChart'),ctx=c.getContext('2d'),r=c.getBoundingClientRect();c.width=Math.max(300,r.width*2);c.height=360;ctx.clearRect(0,0,c.width,c.height);const arr=data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date));if(!arr.length){ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');ctx.font='24px sans-serif';ctx.fillText('Ton évolution apparaîtra ici',25,150);return}const vals=arr.map(x=>x.kg),min=Math.min(...vals)-2,max=Math.max(...vals)+2,pad=45;ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line');ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,20);ctx.lineTo(pad,c.height-45);ctx.lineTo(c.width-15,c.height-45);ctx.stroke();ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--green');ctx.lineWidth=5;ctx.beginPath();arr.forEach((x,i)=>{let px=pad+(arr.length===1?0:i/(arr.length-1))*(c.width-pad-30),py=20+(max-x.kg)/(max-min||1)*(c.height-70);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--green');arr.forEach((x,i)=>{let px=pad+(arr.length===1?0:i/(arr.length-1))*(c.width-pad-30),py=20+(max-x.kg)/(max-min||1)*(c.height-70);ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fill()})}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='weight')drawChart();if(b.dataset.tab==='calendar')renderCalendar()}));
-document.getElementById('saveWeight').onclick=()=>{let kg=Number(document.getElementById('weightInput').value),date=document.getElementById('weightDate').value||today();if(!(kg>=30&&kg<=300)){alert('Entre un poids valide entre 30 et 300 kg.');return}data.weights=data.weights.filter(x=>x.date!==date);data.weights.push({kg,date});save();document.getElementById('weightInput').value='';};
-document.getElementById('weightDate').value=today();
-document.getElementById('saveWalk').onclick=()=>{let d=day();d.steps=Math.max(0,Number(document.getElementById('stepsInput').value)||0);d.minutes=Math.max(0,Number(document.getElementById('walkMinutes').value)||0);d.km=Math.max(0,Number(document.getElementById('walkKm').value)||0);save();};
-document.getElementById('addFood').onclick=()=>{let name=document.getElementById('foodName').value.trim(),kcal=Number(document.getElementById('foodCalories').value);if(!name||!(kcal>0&&kcal<=5000)){alert('Indique un aliment et des calories valides.');return}data.foods[today()]??=[];data.foods[today()].push({name,kcal,meal:document.getElementById('foodMeal').value});save();document.getElementById('foodName').value='';document.getElementById('foodCalories').value='';};
-document.getElementById('foodList').addEventListener('click',e=>{let i=e.target.dataset.delFood;if(i!==undefined){data.foods[today()].splice(Number(i),1);save()}});
-document.getElementById('water250').onclick=()=>{day().water+=250;save()};document.getElementById('water500').onclick=()=>{day().water+=500;save()};document.getElementById('waterReset').onclick=()=>{day().water=0;save()};
-document.getElementById('saveGoals').onclick=()=>{let s=Number(document.getElementById('startWeight').value),g=Number(document.getElementById('goalWeight').value);if(!(s>=30&&s<=300&&g>=30&&g<s)){alert('Vérifie les poids : l’objectif doit être inférieur au poids de départ.');return}data.start=s;data.goal=g;save();alert('Objectifs enregistrés.');};
-document.getElementById('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='objectif-80-kg-donnees.json';a.click();URL.revokeObjectURL(a.href)};
-document.getElementById('clearData').onclick=()=>{if(confirm('Effacer définitivement toutes les données enregistrées sur cet appareil ?')){localStorage.removeItem(KEY);data={...initial,weights:[],daily:{},foods:{}};save()}};
-document.getElementById('themeBtn').onclick=()=>{let dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('objectif80theme',dark?'dark':'light');drawChart()};
-document.documentElement.dataset.theme=localStorage.getItem('objectif80theme')||'light';
-render();
-renderCalendar();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
-</script>
+</div><div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
 </body></html>
