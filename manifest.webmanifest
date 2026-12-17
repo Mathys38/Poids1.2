@@ -1,7 +1,7 @@
 {
   "name": "Objectif Mathys Maneta",
   "short_name": "Objectif Mathys",
-  "description": "Suivi personnel du poids, des repas, de la marche et de l’hydratation · version 1.3",
+  "description": "Suivi personnel du poids, des repas, de la marche et de l’hydratation · version 1.4",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f4f6f5",
