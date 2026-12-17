@@ -23,3 +23,28 @@ input:not([type=checkbox]),select{border-radius:15px;background:var(--soft);bord
 @media(min-width:650px){main{padding-inline:32px}.topbar{padding-inline:32px}.hero{padding:28px}.hero-weight{font-size:78px}.hero-progress{max-width:100%}.tiles{gap:15px}.tile{padding:22px}.meal-content>span:not(.meal-recorded){font-size:16px}.recipe-dialog{padding:25px}.day-pill strong{font-size:23px}.day-pill small{font-size:12px}}
 @media(max-width:385px){main{padding-inline:15px}.topbar{padding-inline:15px}.hero{padding:19px}.hero-progress{padding:12px}.hero-progress-label{font-size:11px}.tabs{gap:1px}.tab{font-size:10px}.day-strip{gap:4px}.day-pill{border-radius:14px;min-height:68px}.day-pill strong{font-size:18px}.day-card summary{padding:13px 12px}.meals{padding-inline:12px}.meal-row{gap:7px}.meal-actions,.meal-actions button{min-width:88px}.meal-actions button{font-size:10px}.recipe-dialog{padding:16px}.preferences summary{padding:12px}.pref-icon{width:37px;height:37px}}
 @media(prefers-reduced-motion:no-preference){.page.active{animation:page-in .18s ease-out}@keyframes page-in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
+
+/* 1.7 — menus et ingrédients disponibles */
+.kitchen-card{background:var(--green);border:0;color:var(--green-ink);padding:17px}
+.kitchen-top{display:flex;align-items:center;gap:12px}
+.kitchen-top>div{flex:1;min-width:0}
+.kitchen-top h2{font-size:18px;margin:0 0 4px;line-height:1.2}
+.kitchen-top p,.kitchen-card .helper{color:inherit}
+.kitchen-icon{display:grid;place-items:center;flex-shrink:0;background:var(--card);color:var(--green-ink);width:45px;height:45px;border-radius:15px}
+.kitchen-toggle{position:relative;display:grid;place-items:center;flex-shrink:0;width:54px;height:44px;margin:0;cursor:pointer}
+.kitchen-toggle input{position:absolute;height:44px;width:54px;opacity:0;margin:0;inset:0;cursor:pointer}
+.kitchen-toggle span{display:block;width:48px;height:28px;border-radius:20px;pointer-events:none;background:var(--muted);padding:3px;transition:background .16s}
+.kitchen-toggle span::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0002;transition:transform .16s}
+.kitchen-toggle input:checked+span{background:#1d6b43}.kitchen-toggle input:checked+span::after{transform:translateX(20px)}
+.kitchen-toggle input:focus-visible+span{outline:3px solid var(--primary);outline-offset:3px}
+.kitchen-card .secondary{margin-top:12px;background:var(--card);color:var(--green-ink)}
+.meal-row .ingredient-status,.recipe-option .ingredient-status{display:inline-flex!important;align-items:center;border-radius:10px;padding:5px 8px;font-size:11px!important;line-height:1.35;font-weight:700;margin:7px 0 1px}
+.ingredient-status.ready{background:var(--green);color:var(--green-ink)}
+.ingredient-status.missing{background:var(--orange);color:var(--orange-ink)}
+.meal-row .missing-label,.recipe-option .missing-label{display:block!important;line-height:1.45;font-size:11px!important;color:var(--muted);font-weight:500;overflow-wrap:anywhere;margin-top:3px}
+.meal-content>span:not(.meal-recorded):not(.ingredient-status):not(.missing-label){font-size:15px}
+.pantry-add{padding:10px 12px 12px;background:var(--soft);border-radius:16px;margin-top:15px}
+.pantry-add label{margin:0 0 8px}.pantry-add select{background:var(--card);flex:1}.pantry-add .primary{flex-shrink:0}
+.shopping-group{margin:20px 0 10px}.shopping-group h3{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:750;margin:0 0 3px}.shopping-group h3 small{background:var(--soft);color:var(--muted);border-radius:20px;font-size:11px;padding:3px 8px}.other-groceries summary{font-size:13px;font-weight:650;color:var(--primary);padding:12px 0;cursor:pointer;line-height:1.4}.other-groceries .shopping-item{padding-inline:7px}
+.ready-filter{display:flex;align-items:center;font-size:13px;gap:8px;cursor:pointer;margin:12px 0 0;line-height:1.45}.ready-filter[hidden]{display:none}
+@media(max-width:350px){.kitchen-card{padding:14px}.kitchen-icon{width:37px;height:37px}.kitchen-top{gap:7px}.kitchen-top h2{font-size:16px}.pantry-add{padding:10px 8px}}

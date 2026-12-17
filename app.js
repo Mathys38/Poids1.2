@@ -97,7 +97,7 @@ document.querySelectorAll("[data-add-water]").forEach(b=>b.onclick=()=>{const d=
 $("undoWater").onclick=()=>{const last=waterUndo.pop();if(last&&last.date===today()){const d=editDay();d.water=Math.max(0,(Number(d.water)||0)-last.n);persist();render()}else notify("Aucun ajout récent à annuler")};
 $("waterReset").onclick=()=>{if(confirm("Remettre à zéro l’eau enregistrée aujourd’hui ?")){editDay().water=0;waterUndo=[];persist();render()}};
 $("goalsForm").onsubmit=e=>{e.preventDefault();const start=validWeight($("startWeight")),goal=validWeight($("goalWeight"));if(start!=null&&goal!=null&&goal>start){notify("L’objectif de perte de poids doit être inférieur ou égal au départ.");return}data.start=start;data.goal=goal;if(persist())notify("Objectifs enregistrés");render()};
-$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"1.6",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"1.7",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 $("clearData").onclick=()=>{if(confirm("Réinitialiser les données de "+activeProfile().name+" ? Les autres profils ne seront pas modifiés.")){data=initial();weeklyMeats={};stepGoal=6000;waterUndo=[];if(persist()){clearLegacy(activeId);notify("Profil réinitialisé")}fillGoals();fillWalk();render();if(page==="calendar")renderCalendar(true)}};
 function drawChart(){const c=$("weightChart");if(!c.clientWidth)return;const ratio=Math.min(2,window.devicePixelRatio||1),width=c.clientWidth,height=c.clientHeight;c.width=width*ratio;c.height=height*ratio;const ctx=c.getContext("2d");ctx.scale(ratio,ratio);const cs=colors(),muted=cs.getPropertyValue("--muted"),line=cs.getPropertyValue("--line"),primary=cs.getPropertyValue("--primary"),arr=data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);ctx.font="12px sans-serif";ctx.fillStyle=muted;if(!arr.length){ctx.textAlign="center";ctx.fillText("Ton évolution apparaîtra ici",width/2,height/2);return}const values=arr.map(x=>Number(x.kg)),low=Math.min(...values)-1,high=Math.max(...values)+1,left=42,right=14,top=12,bottom=28;for(let i=0;i<4;i++){const y=top+i*(height-top-bottom)/3;ctx.strokeStyle=line;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillStyle=muted;ctx.textAlign="right";ctx.fillText(fmt(high-i*(high-low)/3,1),left-6,y+4)}const pos=arr.map((x,i)=>[left+(arr.length===1?.5:i/(arr.length-1))*(width-left-right),top+(high-x.kg)/(high-low)*(height-top-bottom)]);ctx.strokeStyle=primary;ctx.lineWidth=2.5;ctx.beginPath();pos.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();pos.forEach(([x,y])=>{ctx.beginPath();ctx.fillStyle=primary;ctx.arc(x,y,3.8,0,Math.PI*2);ctx.fill()});ctx.fillStyle=muted;ctx.textAlign="left";ctx.fillText(displayDate(localDate(arr[0].date)),left,height-5);if(arr.length>1){ctx.textAlign="right";ctx.fillText(displayDate(localDate(arr[arr.length-1].date)),width-right,height-5)}}
 window.addEventListener("resize",()=>{if(page==="weight")drawChart()});
@@ -266,7 +266,7 @@ function weekKey(d){return dateKey(monday(d))}
 function chosenMeats(start){const key=weekKey(start);return Object.prototype.hasOwnProperty.call(weeklyMeats,key)&&Array.isArray(weeklyMeats[key])?meats.filter(m=>weeklyMeats[key].includes(m)):defaultMeats.slice()}
 function seedWeek(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/(7*86400000))}
 function pick(list,n){return list[((n%list.length)+list.length)%list.length]}
-function makePlan(start){
+function makeBasePlan(start){
  const key=weekKey(start),seed=seedWeek(start),selected=chosenMeats(start),swaps=data.mealSwaps[key]||{},choices=object(object(data.mealChoices)[key]);let meatIndex=0;
  const legacy=key<"2026-12-14";const bs=legacy?breakfasts.slice(0,9):breakfasts,ss=legacy?snacks.slice(0,8):snacks,vs=legacy?vegetarian.slice(0,11):vegetarian;
  const size=legacy?11:templates.length;
@@ -281,6 +281,56 @@ function makePlan(start){
  return recipes.map((r,j)=>{const saved=choices[i+"-"+j];return saved&&typeof saved.title==="string"&&Array.isArray(saved.ingredients)&&saved.ingredients.every(x=>typeof x==="string")&&(!meats.includes(saved.category)||selected.includes(saved.category))?saved:r});
  });
 }
+// Les articles cochés représentent une disponibilité indicative, pas une quantité de stock.
+function groceriesFor(key){return new Set((Array.isArray(data.shopping[key])?data.shopping[key]:[]).filter(x=>typeof x==="string"&&x))}
+function groceryMode(key){return object(data.groceryMode)[key]!==false}
+function availability(recipe,available){
+ const ingredients=[...new Set(recipe.ingredients)],missing=ingredients.filter(x=>!available.has(x)),matches=ingredients.length-missing.length;
+ const substantive=ingredients.filter(x=>available.has(x)&&!["Huile","Épices","Cannelle","Ail","Oignons","Gingembre","Moutarde","Herbes de Provence","Sauce soja","Citron","Levure"].includes(x)).length;
+ return {missing,matches,total:ingredients.length,substantive,ratio:ingredients.length?matches/ingredients.length:0};
+}
+function compareAvailability(a,b){
+ if(!a.missing.length&&!b.missing.length)return 0;
+ return Number(a.missing.length>0)-Number(b.missing.length>0)||b.ratio-a.ratio||a.missing.length-b.missing.length||b.matches-a.matches;
+}
+function makePlan(start){
+ const key=weekKey(start),base=makeBasePlan(start),available=groceriesFor(key);
+ if(!groceryMode(key)||!available.size)return base;
+ const choices=object(object(data.mealChoices)[key]),used=new Map(),catalogs=[0,1,2,3].map(slot=>recipeOptions(slot,start).map(recipe=>({recipe,...availability(recipe,available)})).filter(r=>r.substantive>0).sort(compareAvailability));
+ return base.map((day,i)=>day.map((original,slot)=>{
+  const date=dateKey(addDays(start,i)),id=i+"-"+slot;
+  // Never rewrite completed or past meals or an explicitly selected compatible meal.
+  if(date<today()||confirmedEntry(date,slot)||choices[id]?.title===original.title)return original;
+  const pool=catalogs[slot],old=availability(original,available);
+  if(!pool.length)return original;
+  const best=pool[0];
+  if(compareAvailability(best,old)>0)return original;
+  // Choose variety among equally achievable dishes. Keep a complete scheduled dish when tied and unused.
+  const equal=pool.filter(x=>compareAvailability(x,best)===0);
+  equal.sort((a,b)=>(used.get(a.recipe.title)||0)-(used.get(b.recipe.title)||0));
+  const minUse=used.get(equal[0].recipe.title)||0,least=equal.filter(x=>(used.get(x.recipe.title)||0)===minUse);
+  const preferred=least.find(x=>x.recipe.title===original.title),chosen=(preferred||pick(least,seedWeek(start)+i+slot)).recipe;
+  used.set(chosen.title,(used.get(chosen.title)||0)+1);return chosen;
+ }));
+}
+function ingredientStatus(r,available){
+ const a=availability(r,available);
+ return '<span class="ingredient-status '+(!a.missing.length?'ready':'missing')+'">'+(!a.missing.length?'✓ Tous les ingrédients disponibles':a.matches+'/'+a.total+' ingrédients disponibles')+'</span>'+(a.missing.length?'<span class="missing-label">À prévoir : '+esc(a.missing.join(', '))+'</span>':'');
+}
+function renderKitchen(start,plan){
+ const key=weekKey(start),available=groceriesFor(key),mode=groceryMode(key);
+ $("useGroceries").checked=mode;
+ const future=plan.flatMap((day,i)=>dateKey(addDays(start,i))>=today()?day.filter((_,j)=>!confirmedEntry(dateKey(addDays(start,i)),j)):[]);
+ const ready=future.filter(r=>!availability(r,available).missing.length).length;
+ $("kitchenSummary").textContent=available.size?available.size+" ingrédient"+(available.size>1?"s":"")+" disponible"+(available.size>1?"s":"")+(mode?" · "+ready+" repas réalisable"+(ready>1?"s":""):""):"Aucun ingrédient coché";
+ $("kitchenHelp").textContent=mode?(available.size?"Les repas à venir s’adaptent à tes ingrédients. Les quantités ne sont pas suivies.":"Coche ce que tu as acheté pour adapter automatiquement les repas à venir."):"Ton planning habituel est affiché. Active cette option pour l’adapter à tes courses.";
+}
+$("useGroceries").onchange=()=>{
+ const key=weekKey(startFor());if(!data.groceryMode)data.groceryMode={};const previous=data.groceryMode[key];data.groceryMode[key]=$("useGroceries").checked;
+ if(!persist()){if(previous===undefined)delete data.groceryMode[key];else data.groceryMode[key]=previous}
+ renderCalendar();render();
+};
+$("manageGroceries").onclick=()=>$("shoppingCard").scrollIntoView({behavior:"smooth",block:"start"});
 const startFor=()=>monday(addDays(new Date(),weekOffset*7));
 function markDraft(){const selected=[...$("meatOptions").querySelectorAll("input:checked")].map(x=>x.value);$("meatCount").textContent=selected.length?selected.length+" choisie"+(selected.length>1?"s":""):"Sans viande";$("meatStatus").textContent="Choix modifiés : appuie sur Appliquer."}
 $("meatOptions").innerHTML=meats.map(m=>'<label class="meat-option"><input type="checkbox" value="'+esc(m)+'"><span>'+esc(m)+'</span></label>').join("");
@@ -295,19 +345,42 @@ function renderCalendar(resetOpen=false){
  $("meatOptions").querySelectorAll("input").forEach(cb=>cb.checked=selected.includes(cb.value));
  $("meatCount").textContent=selected.length?selected.length+" choisie"+(selected.length>1?"s":""):"Sans viande";
  $("meatStatus").textContent=selected.length?"Menus avec : "+selected.join(", ")+".":"Menus sans viande : œufs et légumineuses.";
- if(resetOpen){openDays=new Set([weekOffset===0?(new Date().getDay()+6)%7:0])}
- renderDayStrip(start);
+ if(resetOpen){openDays=new Set([weekOffset===0?(new Date().getDay()+6)%7:0]);$("pantryStatus").textContent=""}
+ renderDayStrip(start);renderKitchen(start,plan);
+ const available=groceriesFor(key),showIngredients=groceryMode(key)&&available.size>0;
  $("mealCalendar").innerHTML=plan.map((meals,i)=>{
   const d=addDays(start,i),date=dateKey(d),confirmed=meals.filter((_,j)=>confirmedEntry(date,j)).length;
   return '<details class="day-card" data-day="'+i+'"'+(openDays.has(i)?" open":"")+'><summary><div><strong>'+esc(d.toLocaleDateString("fr-FR",{weekday:"long"}).replace(/^./,c=>c.toUpperCase()))+'</strong><small>'+esc(displayDate(d))+'</small></div><div class="day-status">'+(date===today()?'<span class="chip">Aujourd’hui</span>':'')+(confirmed?'<span class="chip">'+confirmed+' confirmé'+(confirmed>1?'s':'')+'</span>':'')+'</div></summary><div class="meals">'+meals.map((r,j)=>{
    const saved=confirmedEntry(date,j),name=j===2?"Collation (si faim)":mealNames[j],slot=i+"-"+j;
-   return '<div class="meal-row slot-'+j+''+(saved?" confirmed":"")+'"><div class="meal-content"><b><span class="meal-symbol" aria-hidden="true">'+['☀','◒','◉','☾'][j]+'</span>'+name+'</b><span>'+esc(saved?saved.name:r.title)+'</span>'+(saved?'<span class="meal-recorded">✓ Dans ton journal</span>':'')+'</div><div class="meal-actions">'+(saved?'<button class="confirmed-meal" data-unconfirm="'+slot+'" aria-label="Annuler la confirmation de '+name+'">Annuler</button>':'<button data-swap="'+slot+'" aria-label="Changer '+name+'">Choisir un plat</button>'+(date<=today()?'<button class="confirm-meal" data-confirm="'+slot+'" aria-label="Confirmer '+name+' comme pris">Repas pris ✓</button>':''))+'</div></div>';
+   return '<div class="meal-row slot-'+j+''+(saved?" confirmed":"")+'"><div class="meal-content"><b><span class="meal-symbol" aria-hidden="true">'+['☀','◒','◉','☾'][j]+'</span>'+name+'</b><span>'+esc(saved?saved.name:r.title)+'</span>'+(saved?'<span class="meal-recorded">✓ Dans ton journal</span>':showIngredients&&date>=today()?ingredientStatus(r,available):'')+'</div><div class="meal-actions">'+(saved?'<button class="confirmed-meal" data-unconfirm="'+slot+'" aria-label="Annuler la confirmation de '+name+'">Annuler</button>':'<button data-swap="'+slot+'" aria-label="Changer '+name+'">Choisir un plat</button>'+(date<=today()?'<button class="confirm-meal" data-confirm="'+slot+'" aria-label="Confirmer '+name+' comme pris">Repas pris ✓</button>':''))+'</div></div>';
   }).join("")+'</div></details>';
  }).join("");
- document.querySelectorAll(".day-card").forEach(d=>d.addEventListener("toggle",()=>{const i=Number(d.dataset.day);d.open?openDays.add(i):openDays.delete(i);renderDayStrip(start)}));
- renderShopping(key,shoppingPlan(start,plan));
+ document.querySelectorAll(".day-card").forEach(d=>d.addEventListener("toggle",()=>{if(!d.isConnected)return;const i=Number(d.dataset.day);d.open?openDays.add(i):openDays.delete(i);renderDayStrip(start)}));
+ const fullPlan=shoppingPlan(start,plan);
+ const shoppingNeeds=groceryMode(key)&&available.size&&weekOffset>=0?plan.map((day,i)=>dateKey(addDays(start,i))<today()?[]:day.filter((_,j)=>!confirmedEntry(dateKey(addDays(start,i)),j))):fullPlan;
+ renderShopping(key,shoppingNeeds,[...makeBasePlan(start),...fullPlan]);
 }
-function renderShopping(key,plan){const ingredients=[...new Set(plan.flatMap(day=>day.flatMap(r=>r.ingredients)))].sort((a,b)=>a.localeCompare(b,"fr")),checked=Array.isArray(data.shopping[key])?data.shopping[key]:[];$("shopCount").textContent=ingredients.filter(x=>checked.includes(x)).length+"/"+ingredients.length;$("shoppingList").innerHTML=ingredients.map(x=>'<label class="shopping-item"><input type="checkbox" value="'+esc(x)+'"'+(checked.includes(x)?" checked":"")+'><span>'+esc(x)+'</span></label>').join("")}
+const allIngredients=[...new Set([...breakfasts,...snacks,...vegetarian,...meats.flatMap(m=>templates.map((_,n)=>meatRecipe(m,n)))].flatMap(r=>r.ingredients))].sort((a,b)=>a.localeCompare(b,"fr"));
+function renderShopping(key,plan,base){
+ const available=groceriesFor(key),required=[...new Set(plan.flatMap(day=>day.flatMap(r=>r.ingredients)))].sort((a,b)=>a.localeCompare(b,"fr"));
+ const remaining=required.filter(x=>!available.has(x)),bought=[...available].sort((a,b)=>a.localeCompare(b,"fr"));
+ const other=[...new Set(base.flatMap(day=>day.flatMap(r=>r.ingredients)))].filter(x=>!required.includes(x)&&!available.has(x)).sort((a,b)=>a.localeCompare(b,"fr"));
+ const row=(x,checked)=>'<label class="shopping-item"><input type="checkbox" value="'+esc(x)+'"'+(checked?" checked":"")+'><span>'+esc(x)+'</span></label>';
+ const group=(title,items,checked,empty)=>'<div class="shopping-group"><h3>'+title+' <small>'+items.length+'</small></h3>'+(items.length?items.map(x=>row(x,checked)).join(""):'<p class="helper">'+empty+'</p>')+'</div>';
+ $("shopCount").textContent=available.size+" dispo";
+ $("shoppingList").innerHTML=group("Disponible chez moi",bought,true,"Rien de coché pour le moment.")+group("À prévoir pour les menus",remaining,false,"Tous les ingrédients du planning sont cochés.")+(other.length?'<details class="other-groceries"><summary>Autres ingrédients du planning initial ('+other.length+')</summary>'+other.map(x=>row(x,false)).join("")+'</details>':'');
+ $("pantryIngredient").innerHTML='<option value="">Choisir un ingrédient</option>'+allIngredients.filter(x=>!available.has(x)).map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+ $("addPantry").disabled=true;
+}
+function changeAvailability(ingredient,checked){
+ const key=weekKey(startFor()),old=data.shopping[key],set=groceriesFor(key);
+ if(!allIngredients.includes(ingredient)&&!set.has(ingredient))return false;
+ checked?set.add(ingredient):set.delete(ingredient);data.shopping[key]=[...set];
+ if(!persist()){if(old===undefined)delete data.shopping[key];else data.shopping[key]=old;renderCalendar();return false}
+ renderCalendar();render();return true;
+}
+$("pantryIngredient").onchange=()=>{$("addPantry").disabled=!$("pantryIngredient").value};
+$("addPantry").onclick=()=>{const value=$("pantryIngredient").value;if(value&&changeAvailability(value,true)){$("pantryStatus").textContent=value+" ajouté aux ingrédients disponibles.";notify("Menus actualisés")}};
 function changeWeek(n){weekOffset=Math.max(-4,Math.min(1,n));renderCalendar(true)}
 $("prevWeek").onclick=()=>changeWeek(weekOffset-1);$("nextWeek").onclick=()=>changeWeek(weekOffset+1);
 $("currentWeekBtn").onclick=()=>changeWeek(0);$("nextWeekBtn").onclick=()=>changeWeek(1);
@@ -341,13 +414,15 @@ function openPicker(x){
  $("recipeSearch").value="";
  const categories=x.slot===0||x.slot===2?[]:["Sans viande",...chosenMeats(x.start)];
  $("recipeFilter").innerHTML='<option value="">Toutes les idées</option>'+categories.map(c=>'<option>'+esc(c)+'</option>').join("");
- $("recipeFilter").value="";$("recipeFilter").hidden=!categories.length;renderPicker();$("recipeDialog").showModal();
+ $("recipeFilter").value="";$("recipeFilter").hidden=!categories.length;$("readyOnly").checked=false;$("readyFilterLabel").hidden=x.date<today();renderPicker();$("recipeDialog").showModal();
 }
 function renderPicker(){
  const query=normalizeSearch($("recipeSearch").value.trim()),category=$("recipeFilter").value,current=pickerSlot?makePlan(pickerSlot.start)[pickerSlot.day][pickerSlot.slot].title:"";
- const matches=pickerOptions.map((recipe,i)=>({recipe,i})).filter(({recipe:r})=>(!category||r.category===category)&&(!query||normalizeSearch(r.title+" "+r.ingredients.join(" ")).includes(query)));
+ const available=pickerSlot?groceriesFor(pickerSlot.key):new Set(),useAvailability=pickerSlot&&pickerSlot.date>=today();
+ const matches=pickerOptions.map((recipe,i)=>({recipe,i,...availability(recipe,available)})).filter(({recipe:r,missing})=>(!category||r.category===category)&&(!query||normalizeSearch(r.title+" "+r.ingredients.join(" ")).includes(query))&&(!useAvailability||!$("readyOnly").checked||!missing.length));
+ if(useAvailability&&available.size)matches.sort(compareAvailability);
  $("recipeResults").textContent=matches.length+" idée"+(matches.length>1?"s":"");
- $("recipeList").innerHTML=matches.length?matches.map(({recipe:r,i})=>'<button class="recipe-option'+(r.title===current?' chosen':'')+'" data-recipe="'+i+'"><span><strong>'+esc(r.title)+'</strong><small>'+esc(r.ingredients.join(' · '))+'</small></span><span class="recipe-pick">'+(r.title===current?'✓':'+')+'</span></button>').join(""):'<p class="empty-state">Aucune idée trouvée. Essaie un autre ingrédient.</p>';
+ $("recipeList").innerHTML=matches.length?matches.map(({recipe:r,i})=>'<button class="recipe-option'+(r.title===current?' chosen':'')+'" data-recipe="'+i+'"><span><strong>'+esc(r.title)+'</strong><small>'+esc(r.ingredients.join(' · '))+'</small>'+(useAvailability&&available.size?ingredientStatus(r,available):'')+'</span><span class="recipe-pick">'+(r.title===current?'✓':'+')+'</span></button>').join(""):'<p class="empty-state">Aucun plat correspondant. Modifie la recherche ou décoche le filtre des plats réalisables.</p>';
 }
 function chooseRecipe(x,r){
  if(!x||!r||confirmedEntry(x.date,x.slot)||!recipeOptions(x.slot,x.start).some(a=>a.title===r.title))return false;
@@ -357,7 +432,7 @@ function chooseRecipe(x,r){
  if(!persist()){if(prev)data.mealChoices[x.key][x.id]=prev;else delete data.mealChoices[x.key][x.id];return false}
  openDays.add(x.day);renderCalendar();render();notify("Menu et courses mis à jour");return true
 }
-$("recipeSearch").oninput=renderPicker;$("recipeFilter").onchange=renderPicker;
+$("recipeSearch").oninput=renderPicker;$("recipeFilter").onchange=renderPicker;$("readyOnly").onchange=renderPicker;
 $("closePicker").onclick=()=>$("recipeDialog").close();
 $("recipeList").onclick=e=>{const b=e.target.closest("[data-recipe]");if(b&&pickerSlot&&chooseRecipe(pickerSlot,pickerOptions[Number(b.dataset.recipe)]))$("recipeDialog").close()};
 $("recipeDialog").addEventListener("close",()=>{pickerSlot=null;pickerOptions=[]});
@@ -372,7 +447,7 @@ $("mealCalendar").onclick=e=>{
  if(b.dataset.unconfirm!==undefined){unconfirmMeal(b.dataset.unconfirm);return}
  const x=decodeSlot(b.dataset.swap);if(x&&!confirmedEntry(x.date,x.slot))openPicker(x);
 };
-$("shoppingList").onchange=e=>{if(e.target.type==="checkbox"){const key=weekKey(startFor()),set=new Set(data.shopping[key]||[]);e.target.checked?set.add(e.target.value):set.delete(e.target.value);data.shopping[key]=[...set];persist();renderShopping(key,shoppingPlan(startFor(),makePlan(startFor())))}};
+$("shoppingList").onchange=e=>{if(e.target.type==="checkbox"){changeAvailability(e.target.value,e.target.checked)}};
 $("jumpShop").onclick=()=>$("shoppingCard").scrollIntoView({behavior:"smooth",block:"start"});
 function refreshDate(){if(shownDate!==today()){if(journalDate===shownDate)journalDate=today();shownDate=today();weekOffset=0;$("weightDate").value=today();$("weightDate").max=today();render();fillWalk();renderCalendar(true)}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshDate();render()}});
