@@ -1,8 +1,10 @@
-PERTE DE POIDS — VERSION 1.7
+PERTE DE POIDS — VERSION 1.8
 
+- 413 idées de repas incluant de nouveaux plats composés. Le mode « Repas composés » privilégie les catégories d’ingrédients présentes (légumes ou fruit, source de protéines, féculents ou légumineuses). Il ne calcule pas les portions, ni les calories, ni un objectif restrictif. Les repas réalisables selon tes courses restent prioritaires ; les choix manuels et historiques sont préservés.
+- Rappels locaux de repas facultatifs aux horaires choisis par chacun. Alerte à l’écran quand l’application est ouverte et déverrouillée ; notification système facultative lorsque le navigateur et la permission le permettent. Export .ics avec événements quotidiens et alertes à importer dans un calendrier compatible ; l’import et les notifications dépendent de la configuration de l’iPhone. Aucun serveur de notifications push en arrière-plan, aucun horaire de jeûne imposé.
 - Les menus à venir s’adaptent aux ingrédients cochés dans les courses. Active ou désactive « Avec mes courses » par semaine et par profil. Ajoute aussi les produits déjà dans tes placards. Les plats réalisables sont prioritaires, les ingrédients manquants sont signalés ; les choix manuels et les confirmations restent inchangés. Les quantités ne sont pas suivies.
 - Nouvelle interface, modes clair/sombre et navigation flottante.
-- Plus de 300 idées de repas et combinaisons sans poisson. Les menus automatiques changent chaque semaine. Choisis cette semaine ou la suivante, ouvre les préférences pour sélectionner les viandes, puis applique tes choix.
+- Plus de 400 idées de repas et combinaisons sans poisson. Les menus automatiques changent chaque semaine. Choisis cette semaine ou la suivante, ouvre les préférences pour sélectionner les viandes, puis applique tes choix.
 - Choisis un plat dans le catalogue et filtre par viande ou recherche un ingrédient. Les courses s’actualisent. Confirme les repas réellement consommés pour les retrouver dans le journal.
 - À la première ouverture, configure un code local à six chiffres. Ce code est commun aux profils de l’appareil, stocké sous forme de vérificateur dérivé et salé, non dans le dépôt. Le verrou se déclenche à chaque ouverture et au passage en arrière-plan. Le code est modifiable dans Bilan > Sécurité après vérification de l’ancien.
 - Ce verrou est une protection d’interface, pas une authentification serveur ni un chiffrement des données. Ne partage pas un appareil auquel d’autres personnes ont un accès technique non maîtrisé.

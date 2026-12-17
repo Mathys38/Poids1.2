@@ -40,7 +40,7 @@ const colors=()=>getComputedStyle(document.documentElement);
 function latest(){const sorted=data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date));return sorted.length?Number(sorted[sorted.length-1].kg):data.start==null?null:Number(data.start)}
 function setBar(id,value){$(id).style.width=Math.max(0,Math.min(100,value))+"%"}
 let page="home", weekOffset=0, shownDate=today(), journalDate=today(), openDays=new Set();
-function navigate(id){if(!$(id)||!$(id).classList.contains("page"))return;page=id;document.querySelectorAll(".page").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.go===(id==="weight"||id==="water"?"home":id);b.classList.toggle("active",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});render();if(id==="calendar")renderCalendar(true);if(id==="walk")fillWalk();if(id==="progress")fillGoals();if(id==="profiles")renderProfiles();window.scrollTo(0,0)}
+function navigate(id){if(!$(id)||!$(id).classList.contains("page"))return;page=id;document.querySelectorAll(".page").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.go===(id==="weight"||id==="water"||id==="routines"?"home":id);b.classList.toggle("active",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});render();if(id==="calendar")renderCalendar(true);if(id==="walk")fillWalk();if(id==="progress")fillGoals();if(id==="profiles")renderProfiles();if(id==="routines")fillRoutines();window.scrollTo(0,0)}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.go==="food")journalDate=today();navigate(b.dataset.go)});
 function render(){
  const d=getDay(today()), w=latest(), lost=w==null||data.start==null?null:Number(data.start)-w, span=data.start==null||data.goal==null?0:Number(data.start)-Number(data.goal), progress=span>0&&lost!=null?Math.max(0,Math.min(100,lost/span*100)):0, steps=Number(d.steps)||0, water=Number(d.water)||0, sp=Math.min(100,steps/stepGoal*100);
@@ -57,7 +57,7 @@ function render(){
  $("walkHistory").innerHTML=days.map(t=>{const n=Number(getDay(dateKey(t)).steps)||0;return '<div><small>'+fmt(n)+'</small><div class="barbox"><i style="height:'+Math.min(100,n/max*100)+'%"></i></div><small>'+t.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".","")+'</small></div>'}).join("");
  const plan=makePlan(monday(new Date())),lunch=confirmedEntry(today(),1);$("todayMeal").textContent=lunch?"Déjeuner confirmé : "+lunch.name:plan[(new Date().getDay()+6)%7][1].title;
  if(page==="weight")drawChart();
- renderProfileHeader();
+ renderProfileHeader();renderRoutineHome();
 }
 function fillWalk(){const d=getDay(today());$("stepsInput").value=d.steps||0;$("walkMinutes").value=d.minutes||0;$("walkKm").value=d.km||0;$("stepGoalInput").value=stepGoal}
 function fillGoals(){$("startWeight").value=data.start??"";$("goalWeight").value=data.goal??""}
@@ -97,7 +97,7 @@ document.querySelectorAll("[data-add-water]").forEach(b=>b.onclick=()=>{const d=
 $("undoWater").onclick=()=>{const last=waterUndo.pop();if(last&&last.date===today()){const d=editDay();d.water=Math.max(0,(Number(d.water)||0)-last.n);persist();render()}else notify("Aucun ajout récent à annuler")};
 $("waterReset").onclick=()=>{if(confirm("Remettre à zéro l’eau enregistrée aujourd’hui ?")){editDay().water=0;waterUndo=[];persist();render()}};
 $("goalsForm").onsubmit=e=>{e.preventDefault();const start=validWeight($("startWeight")),goal=validWeight($("goalWeight"));if(start!=null&&goal!=null&&goal>start){notify("L’objectif de perte de poids doit être inférieur ou égal au départ.");return}data.start=start;data.goal=goal;if(persist())notify("Objectifs enregistrés");render()};
-$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"1.7",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"1.8",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 $("clearData").onclick=()=>{if(confirm("Réinitialiser les données de "+activeProfile().name+" ? Les autres profils ne seront pas modifiés.")){data=initial();weeklyMeats={};stepGoal=6000;waterUndo=[];if(persist()){clearLegacy(activeId);notify("Profil réinitialisé")}fillGoals();fillWalk();render();if(page==="calendar")renderCalendar(true)}};
 function drawChart(){const c=$("weightChart");if(!c.clientWidth)return;const ratio=Math.min(2,window.devicePixelRatio||1),width=c.clientWidth,height=c.clientHeight;c.width=width*ratio;c.height=height*ratio;const ctx=c.getContext("2d");ctx.scale(ratio,ratio);const cs=colors(),muted=cs.getPropertyValue("--muted"),line=cs.getPropertyValue("--line"),primary=cs.getPropertyValue("--primary"),arr=data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);ctx.font="12px sans-serif";ctx.fillStyle=muted;if(!arr.length){ctx.textAlign="center";ctx.fillText("Ton évolution apparaîtra ici",width/2,height/2);return}const values=arr.map(x=>Number(x.kg)),low=Math.min(...values)-1,high=Math.max(...values)+1,left=42,right=14,top=12,bottom=28;for(let i=0;i<4;i++){const y=top+i*(height-top-bottom)/3;ctx.strokeStyle=line;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillStyle=muted;ctx.textAlign="right";ctx.fillText(fmt(high-i*(high-low)/3,1),left-6,y+4)}const pos=arr.map((x,i)=>[left+(arr.length===1?.5:i/(arr.length-1))*(width-left-right),top+(high-x.kg)/(high-low)*(height-top-bottom)]);ctx.strokeStyle=primary;ctx.lineWidth=2.5;ctx.beginPath();pos.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();pos.forEach(([x,y])=>{ctx.beginPath();ctx.fillStyle=primary;ctx.arc(x,y,3.8,0,Math.PI*2);ctx.fill()});ctx.fillStyle=muted;ctx.textAlign="left";ctx.fillText(displayDate(localDate(arr[0].date)),left,height-5);if(arr.length>1){ctx.textAlign="right";ctx.fillText(displayDate(localDate(arr[arr.length-1].date)),width-right,height-5)}}
 window.addEventListener("resize",()=>{if(page==="weight")drawChart()});
@@ -261,7 +261,39 @@ const templates=[
 ["{M} provençal, pommes de terre et courgettes",["Pommes de terre", "Courgettes", "Tomates concassées", "Herbes de Provence", "Huile"]],
 ["Salade de riz au {m}, maïs et crudités",["Riz", "Maïs", "Crudités", "Citron", "Huile"]]
 ];
-function meatRecipe(meat,n){const t=templates[n%templates.length],m=proteinLabel[meat],title=t[0].replace("{M}",m[0].toUpperCase()+m.slice(1)).replace("{m}",m);return recipe(title.replace(/au (agneau)/gi,"à l’$1").replace(/au dinde/gi,"à la dinde").replace(/^Dinde (émincé|mijoté|rôti|grillé|citronné|sauté|crémeux)/,(_,a)=>"Dinde "+({crémeux:"crémeuse"}[a]||a+"e")),[meat,...t[1]],meat)}
+// Idées composées ; chaque ingrédient est explicite et utilisable dans le panier.
+const composedBreakfasts=[
+ recipe("Bol d’avoine, fromage blanc et pomme",["Flocons d’avoine","Fromage blanc","Pommes","Cannelle"]),
+ recipe("Toast de pain complet, œuf et tomates",["Pain complet","Œufs","Tomates","Huile"]),
+ recipe("Muesli, yaourt, poire et noix",["Muesli nature","Yaourt nature","Poires","Noix"]),
+ recipe("Porridge au lait, kiwi et amandes",["Flocons d’avoine","Lait","Kiwis","Amandes"]),
+ recipe("Tartines de fromage frais, œuf et orange",["Pain complet","Fromage frais","Œufs","Oranges"]),
+ recipe("Galettes d’avoine, banane et fromage blanc",["Flocons d’avoine","Bananes","Œufs","Fromage blanc"])
+];
+const composedMains=[
+ recipe("Salade de riz complet, lentilles et tomates",["Riz complet","Lentilles","Tomates","Concombres","Huile","Citron"]),
+ recipe("Pois chiches aux carottes rôties et boulgour",["Pois chiches","Carottes","Boulgour","Huile","Épices"]),
+ recipe("Omelette aux épinards, pommes de terre et salade",["Œufs","Épinards","Pommes de terre","Salade","Huile"]),
+ recipe("Pâtes complètes aux haricots blancs et courgettes",["Pâtes complètes","Haricots blancs","Courgettes","Tomates concassées","Huile"]),
+ recipe("Riz complet aux lentilles corail et brocoli",["Riz complet","Lentilles corail","Brocoli","Huile","Épices"]),
+ recipe("Poêlée de tofu, semoule complète et poivrons",["Tofu","Semoule complète","Poivrons","Huile"]),
+ recipe("Salade de pois chiches, boulgour et betteraves",["Pois chiches","Boulgour","Betteraves","Salade","Huile"]),
+ recipe("Haricots rouges aux courgettes et riz complet",["Haricots rouges","Courgettes","Riz complet","Tomates concassées","Huile"]),
+ recipe("Soupe de lentilles, carottes et tartines complètes",["Lentilles","Carottes","Oignons","Pain complet","Huile"]),
+ recipe("Épinards, pois chiches et pommes de terre rôties",["Épinards","Pois chiches","Pommes de terre","Huile","Épices"])
+];
+const composedTemplates=[
+ ["{M} aux herbes, riz complet et brocoli",["Riz complet","Brocoli","Herbes de Provence","Huile"]],
+ ["{M} au four, lentilles et carottes",["Lentilles","Carottes","Oignons","Huile"]],
+ ["{M} citronné, semoule complète et légumes",["Semoule complète","Légumes surgelés","Citron","Huile"]],
+ ["{M} paprika, pommes de terre et salade",["Pommes de terre","Salade","Épices","Huile"]],
+ ["{M} mijoté, haricots blancs et tomates",["Haricots blancs","Tomates concassées","Carottes","Huile"]],
+ ["{M} grillé, pâtes complètes et courgettes",["Pâtes complètes","Courgettes","Tomates","Huile"]],
+ ["{M} aux poireaux, riz complet et carottes",["Poireaux","Riz complet","Carottes","Huile"]],
+ ["{M} et pois chiches, poivrons et boulgour",["Pois chiches","Poivrons","Boulgour","Huile"]]
+];
+function recipeFromTemplate(meat,t){const m=proteinLabel[meat],title=t[0].replace("{M}",m[0].toUpperCase()+m.slice(1)).replace("{m}",m);return recipe(title.replace(/au (agneau)/gi,"à l’$1").replace(/au dinde/gi,"à la dinde").replace(/^Dinde (émincé|mijoté|rôti|grillé|citronné|sauté|crémeux)/,(_,a)=>"Dinde "+({crémeux:"crémeuse"}[a]||a+"e")),[meat,...t[1]],meat)}
+function meatRecipe(meat,n){return recipeFromTemplate(meat,templates[n%templates.length])}
 function weekKey(d){return dateKey(monday(d))}
 function chosenMeats(start){const key=weekKey(start);return Object.prototype.hasOwnProperty.call(weeklyMeats,key)&&Array.isArray(weeklyMeats[key])?meats.filter(m=>weeklyMeats[key].includes(m)):defaultMeats.slice()}
 function seedWeek(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/(7*86400000))}
@@ -281,6 +313,29 @@ function makeBasePlan(start){
  return recipes.map((r,j)=>{const saved=choices[i+"-"+j];return saved&&typeof saved.title==="string"&&Array.isArray(saved.ingredients)&&saved.ingredients.every(x=>typeof x==="string")&&(!meats.includes(saved.category)||selected.includes(saved.category))?saved:r});
  });
 }
+const pulses=new Set(["Lentilles","Lentilles corail","Pois chiches","Haricots blancs","Haricots rouges","Haricots noirs","Houmous"]);
+const proteinFoods=new Set([...meats,...pulses,"Œufs","Tofu","Lait","Yaourt nature","Fromage blanc","Fromage frais","Fromage","Fromage râpé","Ricotta","Mozzarella","Noix","Amandes","Noisettes","Beurre de cacahuète"]);
+const starchFoods=new Set([...pulses,"Pain complet","Pâtes complètes","Pâtes à lasagnes","Riz","Riz complet","Semoule","Semoule complète","Boulgour","Polenta","Pommes de terre","Patates douces","Tortillas","Nouilles","Gnocchis","Farine","Flocons d’avoine","Muesli nature","Pâte brisée","Maïs"]);
+const veggieFoods=new Set(["Carottes","Tomates","Tomates concassées","Courgettes","Poivrons","Brocoli","Chou-fleur","Épinards","Salade","Crudités","Concombres","Champignons","Légumes surgelés","Haricots verts","Poireaux","Aubergines","Betteraves","Courge","Petits pois"]);
+const fruitFoods=new Set(["Fruits de saison","Fruits rouges surgelés","Bananes","Pommes","Poires","Oranges","Kiwis","Compote"]);
+function composition(r,slot){
+ const ingredients=Array.isArray(r.ingredients)?r.ingredients:[],p=ingredients.some(x=>proteinFoods.has(x)),st=ingredients.some(x=>starchFoods.has(x)),v=ingredients.some(x=>veggieFoods.has(x)||(slot===0&&fruitFoods.has(x)));
+ return {p,st,v,composed:slot!==2&&p&&st&&v};
+}
+function preferComposed(key){return object(data.composedMode)[key]!==false}
+function compositionMarkup(r,slot){
+ if(slot===2)return "";
+ const c=composition(r,slot),bits=[];
+ if(c.v)bits.push(slot===0?"Fruit ou légume":"Légumes");if(c.p)bits.push("Source de protéines");if(c.st)bits.push("Féculents ou légumineuses");
+ const missing=[];if(!c.v)missing.push(slot===0?"un fruit ou des légumes":"des légumes");if(!c.p)missing.push("une source de protéines");if(!c.st)missing.push("un féculent ou des légumineuses");
+ if(!bits.length)return "";
+ return '<span class="composition-label">'+(c.composed?'✓ Repas composé · ':'')+esc(bits.join(" · "))+'</span>'+(missing.length?'<span class="composition-tip">Pour compléter si besoin : '+esc(missing.join(", "))+'.</span>':'');
+}
+$("preferComposed").onchange=()=>{
+ const key=weekKey(startFor());if(!data.composedMode)data.composedMode={};const prev=data.composedMode[key];data.composedMode[key]=$("preferComposed").checked;
+ if(!persist()){if(prev===undefined)delete data.composedMode[key];else data.composedMode[key]=prev}
+ renderCalendar();render();
+};
 // Les articles cochés représentent une disponibilité indicative, pas une quantité de stock.
 function groceriesFor(key){return new Set((Array.isArray(data.shopping[key])?data.shopping[key]:[]).filter(x=>typeof x==="string"&&x))}
 function groceryMode(key){return object(data.groceryMode)[key]!==false}
@@ -294,22 +349,24 @@ function compareAvailability(a,b){
  return Number(a.missing.length>0)-Number(b.missing.length>0)||b.ratio-a.ratio||a.missing.length-b.missing.length||b.matches-a.matches;
 }
 function makePlan(start){
- const key=weekKey(start),base=makeBasePlan(start),available=groceriesFor(key);
- if(!groceryMode(key)||!available.size)return base;
- const choices=object(object(data.mealChoices)[key]),used=new Map(),catalogs=[0,1,2,3].map(slot=>recipeOptions(slot,start).map(recipe=>({recipe,...availability(recipe,available)})).filter(r=>r.substantive>0).sort(compareAvailability));
+ const key=weekKey(start),base=makeBasePlan(start),available=groceriesFor(key),smart=groceryMode(key)&&available.size>0,prefer=preferComposed(key);
+ if(!smart&&!prefer)return base;
+ const choices=object(object(data.mealChoices)[key]),used=new Map();
+ const catalogs=[0,1,2,3].map(slot=>recipeOptions(slot,start).map(recipe=>({recipe,...availability(recipe,available),composed:composition(recipe,slot).composed})));
+ const comparator=(a,b)=> (smart?compareAvailability(a,b):0)||(prefer?Number(b.composed)-Number(a.composed):0);
  return base.map((day,i)=>day.map((original,slot)=>{
   const date=dateKey(addDays(start,i)),id=i+"-"+slot;
-  // Never rewrite completed or past meals or an explicitly selected compatible meal.
-  if(date<today()||confirmedEntry(date,slot)||choices[id]?.title===original.title)return original;
-  const pool=catalogs[slot],old=availability(original,available);
-  if(!pool.length)return original;
-  const best=pool[0];
-  if(compareAvailability(best,old)>0)return original;
-  // Choose variety among equally achievable dishes. Keep a complete scheduled dish when tied and unused.
-  const equal=pool.filter(x=>compareAvailability(x,best)===0);
+  // Conserver les repas passés, les confirmations et les choix explicites.
+  if(date<today()||confirmedEntry(date,slot)||choices[id]?.title===original.title||(!smart&&slot===2))return original;
+  const old={recipe:original,...availability(original,available),composed:composition(original,slot).composed};
+  const pool=catalogs[slot].filter(r=>smart?r.substantive>0:r.composed&&((slot===0)||r.recipe.category===original.category)).sort(comparator);
+  if(!pool.length||comparator(pool[0],old)>0)return original;
+  const best=pool[0],equal=pool.filter(x=>comparator(x,best)===0);
   equal.sort((a,b)=>(used.get(a.recipe.title)||0)-(used.get(b.recipe.title)||0));
   const minUse=used.get(equal[0].recipe.title)||0,least=equal.filter(x=>(used.get(x.recipe.title)||0)===minUse);
-  const preferred=least.find(x=>x.recipe.title===original.title),chosen=(preferred||pick(least,seedWeek(start)+i+slot)).recipe;
+  // Les courses restent prioritaires. Sans panier, faire tourner les repas composés plutôt que répéter.
+  const preferred=smart?least.find(x=>x.recipe.title===original.title):null;
+  const chosen=(preferred||pick(least,seedWeek(start)+i*3+slot)).recipe;
   used.set(chosen.title,(used.get(chosen.title)||0)+1);return chosen;
  }));
 }
@@ -346,13 +403,13 @@ function renderCalendar(resetOpen=false){
  $("meatCount").textContent=selected.length?selected.length+" choisie"+(selected.length>1?"s":""):"Sans viande";
  $("meatStatus").textContent=selected.length?"Menus avec : "+selected.join(", ")+".":"Menus sans viande : œufs et légumineuses.";
  if(resetOpen){openDays=new Set([weekOffset===0?(new Date().getDay()+6)%7:0]);$("pantryStatus").textContent=""}
- renderDayStrip(start);renderKitchen(start,plan);
+ renderDayStrip(start);renderKitchen(start,plan);$("preferComposed").checked=preferComposed(key);
  const available=groceriesFor(key),showIngredients=groceryMode(key)&&available.size>0;
  $("mealCalendar").innerHTML=plan.map((meals,i)=>{
   const d=addDays(start,i),date=dateKey(d),confirmed=meals.filter((_,j)=>confirmedEntry(date,j)).length;
   return '<details class="day-card" data-day="'+i+'"'+(openDays.has(i)?" open":"")+'><summary><div><strong>'+esc(d.toLocaleDateString("fr-FR",{weekday:"long"}).replace(/^./,c=>c.toUpperCase()))+'</strong><small>'+esc(displayDate(d))+'</small></div><div class="day-status">'+(date===today()?'<span class="chip">Aujourd’hui</span>':'')+(confirmed?'<span class="chip">'+confirmed+' confirmé'+(confirmed>1?'s':'')+'</span>':'')+'</div></summary><div class="meals">'+meals.map((r,j)=>{
    const saved=confirmedEntry(date,j),name=j===2?"Collation (si faim)":mealNames[j],slot=i+"-"+j;
-   return '<div class="meal-row slot-'+j+''+(saved?" confirmed":"")+'"><div class="meal-content"><b><span class="meal-symbol" aria-hidden="true">'+['☀','◒','◉','☾'][j]+'</span>'+name+'</b><span>'+esc(saved?saved.name:r.title)+'</span>'+(saved?'<span class="meal-recorded">✓ Dans ton journal</span>':showIngredients&&date>=today()?ingredientStatus(r,available):'')+'</div><div class="meal-actions">'+(saved?'<button class="confirmed-meal" data-unconfirm="'+slot+'" aria-label="Annuler la confirmation de '+name+'">Annuler</button>':'<button data-swap="'+slot+'" aria-label="Changer '+name+'">Choisir un plat</button>'+(date<=today()?'<button class="confirm-meal" data-confirm="'+slot+'" aria-label="Confirmer '+name+' comme pris">Repas pris ✓</button>':''))+'</div></div>';
+   return '<div class="meal-row slot-'+j+''+(saved?" confirmed":"")+'"><div class="meal-content"><b><span class="meal-symbol" aria-hidden="true">'+['☀','◒','◉','☾'][j]+'</span>'+name+'</b><span>'+esc(saved?saved.name:r.title)+'</span>'+(saved?'<span class="meal-recorded">✓ Dans ton journal</span>':compositionMarkup(r,j)+(showIngredients&&date>=today()?ingredientStatus(r,available):''))+'</div><div class="meal-actions">'+(saved?'<button class="confirmed-meal" data-unconfirm="'+slot+'" aria-label="Annuler la confirmation de '+name+'">Annuler</button>':'<button data-swap="'+slot+'" aria-label="Changer '+name+'">Choisir un plat</button>'+(date<=today()?'<button class="confirm-meal" data-confirm="'+slot+'" aria-label="Confirmer '+name+' comme pris">Repas pris ✓</button>':''))+'</div></div>';
   }).join("")+'</div></details>';
  }).join("");
  document.querySelectorAll(".day-card").forEach(d=>d.addEventListener("toggle",()=>{if(!d.isConnected)return;const i=Number(d.dataset.day);d.open?openDays.add(i):openDays.delete(i);renderDayStrip(start)}));
@@ -360,7 +417,7 @@ function renderCalendar(resetOpen=false){
  const shoppingNeeds=groceryMode(key)&&available.size&&weekOffset>=0?plan.map((day,i)=>dateKey(addDays(start,i))<today()?[]:day.filter((_,j)=>!confirmedEntry(dateKey(addDays(start,i)),j))):fullPlan;
  renderShopping(key,shoppingNeeds,[...makeBasePlan(start),...fullPlan]);
 }
-const allIngredients=[...new Set([...breakfasts,...snacks,...vegetarian,...meats.flatMap(m=>templates.map((_,n)=>meatRecipe(m,n)))].flatMap(r=>r.ingredients))].sort((a,b)=>a.localeCompare(b,"fr"));
+const allIngredients=[...new Set([...breakfasts,...composedBreakfasts,...snacks,...vegetarian,...composedMains,...meats.flatMap(m=>[...templates,...composedTemplates].map(t=>recipeFromTemplate(m,t)))].flatMap(r=>r.ingredients))].sort((a,b)=>a.localeCompare(b,"fr"));
 function renderShopping(key,plan,base){
  const available=groceriesFor(key),required=[...new Set(plan.flatMap(day=>day.flatMap(r=>r.ingredients)))].sort((a,b)=>a.localeCompare(b,"fr"));
  const remaining=required.filter(x=>!available.has(x)),bought=[...available].sort((a,b)=>a.localeCompare(b,"fr"));
@@ -399,11 +456,11 @@ function unconfirmMeal(value){const x=decodeSlot(value);if(!x)return false;const
  openDays.add(x.day);renderCalendar();render();notify("Confirmation annulée");return true
 }
 // Catalogue complet : tous les plats compatibles avec les préférences hebdomadaires.
-const catalogCount=breakfasts.length+snacks.length+vegetarian.length+templates.length*meats.length;
+const catalogCount=breakfasts.length+composedBreakfasts.length+snacks.length+vegetarian.length+composedMains.length+(templates.length+composedTemplates.length)*meats.length;
 function recipeOptions(slot,start){
- if(slot===0)return breakfasts;
+ if(slot===0)return [...breakfasts,...composedBreakfasts];
  if(slot===2)return snacks;
- return [...vegetarian,...chosenMeats(start).flatMap(m=>templates.map((_,n)=>meatRecipe(m,n)))];
+ return [...vegetarian,...composedMains,...chosenMeats(start).flatMap(m=>[...templates,...composedTemplates].map(t=>recipeFromTemplate(m,t)))];
 }
 let pickerSlot=null,pickerOptions=[];
 const normalizeSearch=s=>String(s).toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe");
@@ -414,15 +471,15 @@ function openPicker(x){
  $("recipeSearch").value="";
  const categories=x.slot===0||x.slot===2?[]:["Sans viande",...chosenMeats(x.start)];
  $("recipeFilter").innerHTML='<option value="">Toutes les idées</option>'+categories.map(c=>'<option>'+esc(c)+'</option>').join("");
- $("recipeFilter").value="";$("recipeFilter").hidden=!categories.length;$("readyOnly").checked=false;$("readyFilterLabel").hidden=x.date<today();renderPicker();$("recipeDialog").showModal();
+ $("recipeFilter").value="";$("recipeFilter").hidden=!categories.length;$("readyOnly").checked=false;$("readyFilterLabel").hidden=x.date<today();$("composedOnly").checked=false;$("composedFilterLabel").hidden=x.slot===2;renderPicker();$("recipeDialog").showModal();
 }
 function renderPicker(){
  const query=normalizeSearch($("recipeSearch").value.trim()),category=$("recipeFilter").value,current=pickerSlot?makePlan(pickerSlot.start)[pickerSlot.day][pickerSlot.slot].title:"";
  const available=pickerSlot?groceriesFor(pickerSlot.key):new Set(),useAvailability=pickerSlot&&pickerSlot.date>=today();
- const matches=pickerOptions.map((recipe,i)=>({recipe,i,...availability(recipe,available)})).filter(({recipe:r,missing})=>(!category||r.category===category)&&(!query||normalizeSearch(r.title+" "+r.ingredients.join(" ")).includes(query))&&(!useAvailability||!$("readyOnly").checked||!missing.length));
- if(useAvailability&&available.size)matches.sort(compareAvailability);
+ const matches=pickerOptions.map((recipe,i)=>({recipe,i,...availability(recipe,available)})).filter(({recipe:r,missing})=>(!category||r.category===category)&&(!query||normalizeSearch(r.title+" "+r.ingredients.join(" ")).includes(query))&&(!useAvailability||!$("readyOnly").checked||!missing.length)&&(!pickerSlot||pickerSlot.slot===2||!$("composedOnly").checked||composition(r,pickerSlot.slot).composed));
+ if(pickerSlot)matches.sort((a,b)=>(useAvailability&&available.size?compareAvailability(a,b):0)||(preferComposed(pickerSlot.key)?Number(composition(b.recipe,pickerSlot.slot).composed)-Number(composition(a.recipe,pickerSlot.slot).composed):0));
  $("recipeResults").textContent=matches.length+" idée"+(matches.length>1?"s":"");
- $("recipeList").innerHTML=matches.length?matches.map(({recipe:r,i})=>'<button class="recipe-option'+(r.title===current?' chosen':'')+'" data-recipe="'+i+'"><span><strong>'+esc(r.title)+'</strong><small>'+esc(r.ingredients.join(' · '))+'</small>'+(useAvailability&&available.size?ingredientStatus(r,available):'')+'</span><span class="recipe-pick">'+(r.title===current?'✓':'+')+'</span></button>').join(""):'<p class="empty-state">Aucun plat correspondant. Modifie la recherche ou décoche le filtre des plats réalisables.</p>';
+ $("recipeList").innerHTML=matches.length?matches.map(({recipe:r,i})=>'<button class="recipe-option'+(r.title===current?' chosen':'')+'" data-recipe="'+i+'"><span><strong>'+esc(r.title)+'</strong><small>'+esc(r.ingredients.join(' · '))+'</small>'+(pickerSlot?compositionMarkup(r,pickerSlot.slot):'')+(useAvailability&&available.size?ingredientStatus(r,available):'')+'</span><span class="recipe-pick">'+(r.title===current?'✓':'+')+'</span></button>').join(""):'<p class="empty-state">Aucun plat correspondant. Essaie une autre recherche ou désactive un filtre.</p>';
 }
 function chooseRecipe(x,r){
  if(!x||!r||confirmedEntry(x.date,x.slot)||!recipeOptions(x.slot,x.start).some(a=>a.title===r.title))return false;
@@ -432,7 +489,7 @@ function chooseRecipe(x,r){
  if(!persist()){if(prev)data.mealChoices[x.key][x.id]=prev;else delete data.mealChoices[x.key][x.id];return false}
  openDays.add(x.day);renderCalendar();render();notify("Menu et courses mis à jour");return true
 }
-$("recipeSearch").oninput=renderPicker;$("recipeFilter").onchange=renderPicker;$("readyOnly").onchange=renderPicker;
+$("recipeSearch").oninput=renderPicker;$("recipeFilter").onchange=renderPicker;$("readyOnly").onchange=renderPicker;$("composedOnly").onchange=renderPicker;
 $("closePicker").onclick=()=>$("recipeDialog").close();
 $("recipeList").onclick=e=>{const b=e.target.closest("[data-recipe]");if(b&&pickerSlot&&chooseRecipe(pickerSlot,pickerOptions[Number(b.dataset.recipe)]))$("recipeDialog").close()};
 $("recipeDialog").addEventListener("close",()=>{pickerSlot=null;pickerOptions=[]});
@@ -463,7 +520,7 @@ function renderProfiles(){
  renderProfileHeader();
 }
 function resetProfileView(){
- waterUndo=[];weekOffset=0;openDays=new Set();shownDate=today();journalDate=today();$("weightForm").reset();$("foodForm").reset();$("createProfileForm").reset();$("weightDate").value=today();$("weightDate").max=today();fillWalk();fillGoals();theme(themePref==="dark"||(!themePref&&matchMedia("(prefers-color-scheme: dark)").matches));renderCalendar(true);
+ waterUndo=[];weekOffset=0;openDays=new Set();shownDate=today();journalDate=today();$("mealAlert").hidden=true;$("weightForm").reset();$("foodForm").reset();$("createProfileForm").reset();$("weightDate").value=today();$("weightDate").max=today();fillWalk();fillGoals();theme(themePref==="dark"||(!themePref&&matchMedia("(prefers-color-scheme: dark)").matches));renderCalendar(true);
 }
 function activateProfile(id){
  const fresh=readRegistry()||registry;if(!fresh.profiles.some(p=>p.id===id)){notify("Ce profil n’existe plus.");renderProfiles();return false}
@@ -490,6 +547,71 @@ $("deleteProfile").onclick=()=>{
  try{localStorage.removeItem(profileKey(old));clearLegacy(old);notify("Profil supprimé")}catch{notify("Profil retiré, mais son stockage n’a pas pu être effacé.")}
 };
 window.addEventListener("storage",e=>{if(e.key===REGISTRY_KEY){const fresh=readRegistry();if(fresh){registry=fresh;if(!registry.profiles.some(p=>p.id===activeId)){activateProfile(registry.activeId);return}renderProfileHeader();if(page==="profiles")renderProfiles()}}});
+// Des rappels de repas choisis par chacun, jamais un objectif de privation.
+const reminderDefs=[["Breakfast","Petit-déjeuner"],["Lunch","Déjeuner"],["Snack","Collation si faim"],["Dinner","Dîner"]];
+function validTime(t){return typeof t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)}
+function mealReminders(){const raw=object(data.mealReminders);return reminderDefs.map(([id,label])=>({id,label,time:raw[id]})).filter(x=>validTime(x.time))}
+function renderRoutineHome(){const items=mealReminders();$("reminderHome").textContent=items.length?items.length+" rappel"+(items.length>1?"s":"")+" quotidien"+(items.length>1?"s":""):"Configurer mes rappels"}
+function fillRoutines(){
+ const raw=object(data.mealReminders);
+ reminderDefs.forEach(([id])=>{const time=validTime(raw[id])?raw[id]:"";$("reminder"+id).checked=!!time;$("time"+id).value=time});
+ $("routineStatus").textContent="";$("calendarExportStatus").textContent="";renderPhoneNotification();
+}
+$("routineForm").onsubmit=e=>{
+ e.preventDefault();const next={};
+ for(const [id,label] of reminderDefs){if($("reminder"+id).checked){const t=$("time"+id).value;if(!validTime(t)){$("routineStatus").textContent="Choisis l’heure pour "+label+".";return}next[id]=t}}
+ const previous=data.mealReminders;data.mealReminders=next;
+ if(!persist()){if(previous===undefined)delete data.mealReminders;else data.mealReminders=previous;$("routineStatus").textContent="La sauvegarde a échoué.";return}
+ $("routineStatus").textContent=Object.keys(next).length?"Horaires enregistrés. Pour les alertes hors application, importe le fichier Calendrier.":"Rappels dans l’application désactivés.";renderRoutineHome();checkRoutineReminders();
+};
+function timeMinutes(t){const [h,m]=t.split(":").map(Number);return h*60+m}
+function checkRoutineReminders(){
+ if(typeof appUnlocked==="undefined"||!appUnlocked||document.hidden)return;
+ const now=new Date(),date=dateKey(now),minute=now.getHours()*60+now.getMinutes(),old=object(data.reminderShown),shown=old.date===date&&Array.isArray(old.ids)?old.ids:[],due=mealReminders().filter(x=>{const elapsed=minute-timeMinutes(x.time);return elapsed>=0&&elapsed<=2&&!shown.includes(x.id)});
+ if(!due.length)return;
+ data.reminderShown={date,ids:[...shown,...due.map(x=>x.id)]};persist();
+ $("mealAlertText").textContent=due.map(x=>x.label).join(" · ")+" — prends ton repas si cela te convient."; $("mealAlert").hidden=false;if(data.mealNotifications===true)showPhoneNotification("Rappel repas",due.map(x=>x.label).join(" · "));
+}
+$("dismissMealAlert").onclick=()=>{$("mealAlert").hidden=true};
+function phoneSupported(){return typeof Notification!=="undefined"&&"serviceWorker" in navigator}
+function renderPhoneNotification(){
+ const supported=phoneSupported(),permitted=supported&&Notification.permission==="granted",enabled=permitted&&data.mealNotifications===true;
+ $("phoneNotifications").textContent=enabled?"Désactiver les notifications de l’app":"Activer les notifications de l’app";
+ $("phoneNotifications").disabled=!supported||Notification.permission==="denied";$("testPhoneNotification").disabled=!enabled;
+ $("phoneNotificationStatus").textContent=!supported?"Notifications système indisponibles ici. Utilise Calendrier.":Notification.permission==="denied"?"Permission refusée. Vérifie les réglages de ton appareil ou utilise Calendrier.":enabled?"Notifications autorisées quand l’app est ouverte.":"Active la permission si tu souhaites recevoir les alertes système.";
+}
+async function showPhoneNotification(title,message){
+ if(!phoneSupported()||Notification.permission!=="granted")return false;
+ try{const reg=await navigator.serviceWorker.getRegistration();if(!reg||typeof reg.showNotification!=="function")return false;await reg.showNotification(title,{body:message,icon:"./icon-192.png",tag:"perte-de-poids-meal"});return true}catch{return false}
+}
+$("phoneNotifications").onclick=async()=>{
+ if(!phoneSupported()){renderPhoneNotification();return}
+ const id=activeId;
+ if(data.mealNotifications===true&&Notification.permission==="granted"){data.mealNotifications=false;persist();renderPhoneNotification();return}
+ try{const permission=await Notification.requestPermission();if(activeId!==id)return;if(permission==="granted"){data.mealNotifications=true;if(!persist())data.mealNotifications=false}renderPhoneNotification()}catch{$("phoneNotificationStatus").textContent="Permission indisponible. Utilise Calendrier pour les alertes."}
+};
+$("testPhoneNotification").onclick=async()=>{
+ if(data.mealNotifications!==true)return;
+ const ok=await showPhoneNotification("Perte de poids","Les rappels de repas sont configurés.");
+ $("phoneNotificationStatus").textContent=ok?"Notification de test demandée. Vérifie ton centre de notifications.":"Notification système indisponible. Les alertes à l’écran et Calendrier restent possibles.";
+};
+function calendarText(now=new Date()){
+ const stamp=now.toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z"),localMinute=now.getHours()*60+now.getMinutes(),lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Perte de poids//Rappels repas//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+ for(const x of mealReminders()){
+  const when=addDays(now,timeMinutes(x.time)<=localMinute?1:0),start=dateKey(when).replace(/-/g,"")+"T"+x.time.replace(":","")+"00";
+  lines.push("BEGIN:VEVENT","UID:repas-"+activeId+"-"+x.id.toLowerCase()+"@perte-de-poids.local","DTSTAMP:"+stamp,"DTSTART:"+start,"DURATION:PT5M","RRULE:FREQ=DAILY","SUMMARY:Rappel repas - "+x.label,"DESCRIPTION:Un rappel à adapter à ta faim et à tes besoins.","BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Rappel repas","END:VALARM","END:VEVENT");
+ }
+ lines.push("END:VCALENDAR");return lines.join("\r\n")+"\r\n";
+}
+$("exportReminders").onclick=async()=>{
+ if(!mealReminders().length){$("calendarExportStatus").textContent="Enregistre au moins un horaire avant de partager.";return}
+ const blob=new Blob([calendarText()],{type:"text/calendar;charset=utf-8"}),filename="rappels-repas.ics";
+ try{
+  if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){const file=new File([blob],filename,{type:"text/calendar"});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Rappels repas"});$("calendarExportStatus").textContent="Vérifie que les événements ont été ajoutés dans Calendrier.";return}}
+ }catch(e){if(e.name==="AbortError")return}
+ const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $("calendarExportStatus").textContent="Fichier créé. Ouvre-le dans une app compatible et vérifie les alertes.";
+};
 render();fillWalk();fillGoals();renderCalendar(true);
 let swRegistration=null;
 function registerWorker(){
@@ -544,11 +666,11 @@ function pinFields(mode,message=""){
 }
 function showLock(mode=pinRecord?"unlock":"setup"){
  if($("recipeDialog").open)$("recipeDialog").close();
- appUnlocked=false;document.body.classList.add("app-locked");$("appShell").inert=true;$("appShell").setAttribute("aria-hidden","true");pinFields(mode);
+ appUnlocked=false;$("mealAlert").hidden=true;document.body.classList.add("app-locked");$("appShell").inert=true;$("appShell").setAttribute("aria-hidden","true");pinFields(mode);
 }
 function unlockApp(){
  appUnlocked=true;$("pinInput").value="";$("pinConfirm").value="";$("pinMessage").textContent="";
- document.body.classList.remove("app-locked");$("appShell").inert=false;$("appShell").removeAttribute("aria-hidden");render();
+ document.body.classList.remove("app-locked");$("appShell").inert=false;$("appShell").removeAttribute("aria-hidden");render();checkRoutineReminders();
 }
 function constantEqual(a,b){if(a.length!==b.length)return false;let result=0;for(let i=0;i<a.length;i++)result|=a.charCodeAt(i)^b.charCodeAt(i);return result===0}
 $("pinForm").onsubmit=async e=>{
@@ -581,3 +703,4 @@ $("changePin").onclick=()=>showLock(pinRecord?"verify-change":"setup");
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&appUnlocked&&!pinBusy)showLock()});
 window.addEventListener("storage",e=>{if(e.key===PIN_KEY){pinRecord=read(PIN_KEY,null);showLock()}});
 if(document.body)showLock();
+setInterval(checkRoutineReminders,20000);
