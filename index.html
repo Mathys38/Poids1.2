@@ -6,26 +6,26 @@
 <meta name="theme-color" content="#101f29">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Objectif Mathys">
+<meta name="apple-mobile-web-app-title" content="Perte de poids">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
-<title>Objectif Mathys Maneta — 1.4</title>
+<title>Perte de poids — 1.5</title>
 </head>
 <body>
 <div class="shell">
-<header class="topbar"><div class="identity"><img src="icon-192.png" alt="" width="42" height="42"><div><strong>Objectif Mathys</strong><small>Maneta · v1.4</small></div></div><div class="header-actions"><button class="profile-button" id="profileButton" data-go="profiles" aria-label="Changer de profil"><span class="avatar" id="headerAvatar">M</span><span id="headerProfileName">Mathys</span><span class="profile-down">⌄</span></button><button id="themeBtn" class="icon-btn" aria-label="Changer le thème" title="Changer le thème">☾</button></div></header>
+<header class="topbar"><div class="identity"><img src="icon-192.png" alt="" width="42" height="42"><div><strong>Perte de poids</strong><small>Version 1.5</small></div></div><div class="header-actions"><button class="profile-button" id="profileButton" data-go="profiles" aria-label="Changer de profil"><span class="avatar" id="headerAvatar">M</span><span id="headerProfileName">Mathys</span><span class="profile-down">⌄</span></button><button id="themeBtn" class="icon-btn" aria-label="Changer le thème" title="Changer le thème">☾</button></div></header>
 <main>
 <section id="home" class="page active">
  <div class="page-head"><p class="eyebrow" id="todayLabel"></p><h1 id="greeting">Salut, Mathys.</h1><p>Un jour à la fois.</p></div>
  <div class="hero"><div class="hero-top"><span>TON PARCOURS</span><button class="hero-link" data-go="weight">Ajouter une pesée <span>↗</span></button></div><div class="hero-weight"><span id="currentWeight">—</span> <small>kg</small></div><p id="weightChange">Point de départ</p><div class="hero-track"><i id="weightBar"></i></div><div class="hero-bottom"><span id="startLabel">Départ —</span><strong id="progressPct">0 %</strong><span id="goalLabel">Objectif —</span></div></div>
  <div class="section-title"><h2>Ta journée</h2><span id="dayShort"></span></div>
  <div class="tiles">
-  <button class="tile" data-go="walk"><span class="tile-icon mint">↟</span><span class="tile-title">Marche</span><span class="tile-number" id="stepsToday">0</span><span class="tile-caption">pas / <span id="homeStepGoal">6 000</span></span><span class="track"><i id="stepsBar"></i></span></button>
-  <button class="tile" data-go="water"><span class="tile-icon blue">◒</span><span class="tile-title">Hydratation</span><span class="tile-number" id="waterToday">0 L</span><span class="tile-caption">eau enregistrée</span><span class="track water"><i id="waterBar"></i></span></button>
+  <button class="tile" data-go="walk"><span class="tile-icon mint"><span class="ui-icon i-walk" aria-hidden="true"></span></span><span class="tile-title">Marche</span><span class="tile-number" id="stepsToday">0</span><span class="tile-caption">pas / <span id="homeStepGoal">6 000</span></span><span class="track"><i id="stepsBar"></i></span></button>
+  <button class="tile" data-go="water"><span class="tile-icon blue"><span class="ui-icon i-water" aria-hidden="true"></span></span><span class="tile-title">Hydratation</span><span class="tile-number" id="waterToday">0 L</span><span class="tile-caption">eau enregistrée</span><span class="track water"><i id="waterBar"></i></span></button>
  </div>
- <button class="feature" data-go="calendar"><span class="feature-icon">▦</span><span><strong>Mon menu de la semaine</strong><small id="todayMeal">Voir les repas et les courses</small></span><span class="chevron">›</span></button>
- <button class="feature" data-go="food"><span class="feature-icon alt">＋</span><span><strong>Journal alimentaire</strong><small id="foodHome">Noter mes repas</small></span><span class="chevron">›</span></button>
+ <button class="feature" data-go="calendar"><span class="feature-icon"><span class="ui-icon i-menu" aria-hidden="true"></span></span><span><strong>Mon menu de la semaine</strong><small id="todayMeal">Voir les repas et les courses</small></span><span class="chevron">›</span></button>
+ <button class="feature" data-go="food"><span class="feature-icon alt"><span class="ui-icon i-journal" aria-hidden="true"></span></span><span><strong>Journal alimentaire</strong><small id="foodHome">Noter mes repas</small></span><span class="chevron">›</span></button>
  <p class="support">Ton objectif est personnel. Avance à ton rythme, mange suffisamment et adapte tes habitudes avec un professionnel de santé.</p>
 </section>
 <section id="walk" class="page">
@@ -36,21 +36,21 @@
  <div class="card"><h2>Les 7 derniers jours</h2><div id="walkHistory" class="walk-chart"></div></div><p class="support">Les pas sont saisis manuellement depuis Santé ou ta montre. L’application web ne lit pas Apple Santé et ne compte pas les pas en continu.</p>
 </section>
 <section id="calendar" class="page">
- <div class="page-head"><p class="eyebrow">NUTRITION</p><h1>Mes menus</h1><p>Des idées simples, économiques et sans poisson.</p></div>
+ <div class="page-head"><p class="eyebrow">NUTRITION</p><h1>Mes menus</h1><p>Planifie tes repas, puis confirme ceux que tu as vraiment mangés.</p></div>
  <div class="card week-card">
   <div class="week-nav"><button id="prevWeek" class="icon-btn" aria-label="Semaine précédente">‹</button><div><h2 id="weekLabel">Cette semaine</h2><p id="weekHint" class="muted"></p></div><button id="nextWeek" class="icon-btn" aria-label="Semaine suivante">›</button></div>
   <div class="segmented"><button id="currentWeekBtn">Cette semaine</button><button id="nextWeekBtn">Semaine prochaine</button></div>
  </div>
  <div class="card"><div class="row"><h2>Mes viandes</h2><span class="chip" id="meatCount"></span></div><p class="muted">Choisis les viandes que tu veux cette semaine. Sans sélection, les menus seront sans viande.</p><div class="meat-options" id="meatOptions"></div><button class="primary" id="applyMeat">Appliquer mes choix</button><button id="resetMeat" class="text-btn">Rétablir la sélection par défaut</button><p class="helper" id="meatStatus" aria-live="polite"></p></div>
- <div class="section-title"><h2>Planning</h2><button class="text-btn" id="jumpShop">Liste de courses ↓</button></div>
+ <div class="section-title"><h2>Planning</h2><button class="text-btn" id="jumpShop">Liste de courses ↓</button></div><p class="helper meal-help">Appuie sur « Repas pris » pour ajouter le repas au journal de la date correspondante. Tu peux confirmer un repas aujourd’hui ou un jour passé.</p>
  <div id="mealCalendar"></div>
  <div class="card" id="shoppingCard"><div class="row"><h2>Liste de courses</h2><span id="shopCount" class="chip"></span></div><p class="muted">Coche ce que tu as déjà acheté. Ajuste les quantités à tes repas.</p><div id="shoppingList"></div></div>
  <p class="support">Les menus sont des idées à adapter à ta faim et à tes besoins, pas un régime prescrit. Les collations sont facultatives selon ta faim.</p>
 </section>
 <section id="food" class="page">
- <div class="page-head"><p class="eyebrow">NUTRITION</p><h1>Mon journal</h1><p>Garde une trace de ce que tu manges.</p></div>
- <div class="card"><h2>Aujourd’hui</h2><div class="stat-large" id="foodTotal">0</div><p class="muted">kcal renseignées · saisie facultative</p><div id="foodList"></div></div>
- <div class="card"><h2>Ajouter un repas</h2><form id="foodForm"><label for="foodName">Aliment ou repas</label><input id="foodName" required maxlength="160" placeholder="Ex. poulet, riz et légumes"><label for="foodMeal">Moment</label><select id="foodMeal"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Collation</option><option>Dîner</option></select><label for="foodCalories">Calories (si connues)</label><input id="foodCalories" type="number" min="0" max="10000" step="1" inputmode="numeric" placeholder="Facultatif"><button class="primary" type="submit">Ajouter au journal</button></form></div><button class="feature" data-go="calendar"><span class="feature-icon">▦</span><span><strong>Voir mes menus</strong><small>Préparer mes repas à l’avance</small></span><span class="chevron">›</span></button>
+ <div class="page-head"><p class="eyebrow">NUTRITION</p><h1>Mon journal</h1><p>Retrouve les repas enregistrés, jour après jour.</p></div>
+ <div class="card week-card"><div class="row journal-nav"><button class="icon-btn" id="prevFoodDay" aria-label="Jour précédent">‹</button><div class="journal-date-wrap"><label class="sr-only" for="foodDate">Date du journal</label><input id="foodDate" type="date"><p id="foodDateLabel" class="helper center"></p></div><button class="icon-btn" id="nextFoodDay" aria-label="Jour suivant">›</button></div><button class="text-btn full" id="foodTodayBtn">Aujourd’hui</button></div><div class="card"><div class="row"><h2>Repas enregistrés</h2><span class="chip" id="foodCount">0</span></div><div class="stat-large" id="foodTotal">0</div><p class="muted">kcal renseignées · les repas confirmés sans estimation ne sont pas inclus.</p><div id="foodList"></div></div>
+ <div class="card"><h2>Ajouter un repas</h2><p class="muted">Le repas sera ajouté à la date sélectionnée dans le journal.</p><form id="foodForm"><label for="foodName">Aliment ou repas</label><input id="foodName" required maxlength="160" placeholder="Ex. poulet, riz et légumes"><label for="foodMeal">Moment</label><select id="foodMeal"><option>Petit-déjeuner</option><option>Déjeuner</option><option>Collation</option><option>Dîner</option></select><label for="foodCalories">Calories (si connues)</label><input id="foodCalories" type="number" min="0" max="10000" step="1" inputmode="numeric" placeholder="Facultatif"><button class="primary" type="submit">Ajouter au journal</button></form></div><button class="feature" data-go="calendar"><span class="feature-icon"><span class="ui-icon i-menu" aria-hidden="true"></span></span><span><strong>Voir mes menus</strong><small>Préparer mes repas à l’avance</small></span><span class="chevron">›</span></button>
 </section>
 <section id="weight" class="page">
  <div class="page-head"><button class="text-btn back" data-go="home">‹ Accueil</button><h1>Mon poids</h1><p>Observe la tendance dans le temps.</p></div>
@@ -63,10 +63,10 @@
 </section>
 <section id="progress" class="page">
  <div class="page-head"><p class="eyebrow">MON ESPACE</p><h1>Mon bilan</h1><p>Retrouve tes progrès et tes réglages.</p></div>
- <button class="feature" data-go="profiles"><span class="feature-icon profile-feature">●</span><span><strong>Mes profils</strong><small>Changer d’utilisateur ou ajouter un profil</small></span><span class="chevron">›</span></button><div class="card"><h2>Mon parcours</h2><div class="detail"><span>Poids de départ</span><strong id="summaryStart">—</strong></div><div class="detail"><span>Dernière pesée</span><strong id="summaryWeight">—</strong></div><div class="detail"><span>Évolution depuis le départ</span><strong id="summaryLost">0 kg</strong></div><div class="detail"><span>Objectif choisi</span><strong id="summaryGoal">—</strong></div><button class="primary" data-go="weight">Voir mes pesées</button></div>
- <button class="feature" data-go="water"><span class="feature-icon alt">◒</span><span><strong>Hydratation</strong><small>Mes boissons aujourd’hui</small></span><span class="chevron">›</span></button>
- <div class="card"><h2>Mes objectifs</h2><form id="goalsForm"><label for="startWeight">Poids de départ (kg)</label><input id="startWeight" type="number" min="30" max="300" step="0.1" placeholder="Facultatif"><label for="goalWeight">Objectif (kg)</label><input id="goalWeight" type="number" min="30" max="300" step="0.1" placeholder="Facultatif"><button class="primary" type="submit">Enregistrer</button></form></div>
- <div class="card"><h2>Mes données</h2><p class="muted">Les données de ce profil sont conservées sur cet appareil. Exporte une sauvegarde avant de supprimer l’application.</p><button class="secondary full" id="exportData">Exporter ce profil</button><button class="text-btn danger" id="clearData">Réinitialiser les données de ce profil</button></div><p class="support">Objectif Mathys Maneta · Version 1.4 · Application web personnelle, sans dispositif médical.</p>
+ <button class="feature" data-go="profiles"><span class="feature-icon profile-feature"><span class="ui-icon i-profile" aria-hidden="true"></span></span><span><strong>Mes profils</strong><small>Changer d’utilisateur ou ajouter un profil</small></span><span class="chevron">›</span></button><div class="card"><h2>Mon parcours</h2><div class="detail"><span>Poids de départ</span><strong id="summaryStart">—</strong></div><div class="detail"><span>Dernière pesée</span><strong id="summaryWeight">—</strong></div><div class="detail"><span>Évolution depuis le départ</span><strong id="summaryLost">0 kg</strong></div><div class="detail"><span>Objectif choisi</span><strong id="summaryGoal">—</strong></div><button class="primary" data-go="weight">Voir mes pesées</button></div>
+ <button class="feature" data-go="water"><span class="feature-icon alt"><span class="ui-icon i-water" aria-hidden="true"></span></span><span><strong>Hydratation</strong><small>Mes boissons aujourd’hui</small></span><span class="chevron">›</span></button>
+ <div class="card"><div class="row"><h2>Historique alimentaire</h2><span id="historyCount" class="chip"></span></div><p class="muted">Retrouve les dates auxquelles tu as noté ou confirmé des repas.</p><div id="foodHistory"></div><button class="secondary full" data-go="food">Ouvrir mon journal</button></div><div class="card"><h2>Mes objectifs</h2><form id="goalsForm"><label for="startWeight">Poids de départ (kg)</label><input id="startWeight" type="number" min="30" max="300" step="0.1" placeholder="Facultatif"><label for="goalWeight">Objectif (kg)</label><input id="goalWeight" type="number" min="30" max="300" step="0.1" placeholder="Facultatif"><button class="primary" type="submit">Enregistrer</button></form></div>
+ <div class="card"><h2>Mes données</h2><p class="muted">Les données de ce profil sont conservées sur cet appareil. Exporte une sauvegarde avant de supprimer l’application.</p><button class="secondary full" id="exportData">Exporter ce profil</button><button class="text-btn danger" id="clearData">Réinitialiser les données de ce profil</button></div><div class="card"><div class="row"><h2>Application</h2><span class="chip">v1.5</span></div><p class="muted" style="margin-top:8px">Récupère la nouvelle version sans supprimer tes profils ni l’application.</p><button class="primary" id="updateApp">Vérifier les mises à jour</button><p class="helper" id="updateStatus" role="status" aria-live="polite"></p></div><p class="support">Perte de poids · Version 1.5 · Application web personnelle, sans dispositif médical.</p>
 </section>
 <section id="profiles" class="page">
  <div class="page-head"><button class="text-btn back" data-go="home">‹ Accueil</button><p class="eyebrow">MON ESPACE</p><h1>Qui utilise l’app ?</h1><p>Chaque profil a son propre suivi sur cet appareil.</p></div>
@@ -81,11 +81,11 @@
 </section>
 </main>
 <nav class="tabs" aria-label="Navigation principale">
- <button class="tab active" data-go="home"><span class="nav-icon">⌂</span><span>Accueil</span></button>
- <button class="tab" data-go="walk"><span class="nav-icon">↟</span><span>Marche</span></button>
- <button class="tab" data-go="calendar"><span class="nav-icon">▦</span><span>Menus</span></button>
- <button class="tab" data-go="food"><span class="nav-icon">▤</span><span>Journal</span></button>
- <button class="tab" data-go="progress"><span class="nav-icon">◫</span><span>Bilan</span></button>
+ <button class="tab active" data-go="home"><span class="nav-icon ui-icon i-home" aria-hidden="true"></span><span>Accueil</span></button>
+ <button class="tab" data-go="walk"><span class="nav-icon ui-icon i-walk" aria-hidden="true"></span><span>Marche</span></button>
+ <button class="tab" data-go="calendar"><span class="nav-icon ui-icon i-menu" aria-hidden="true"></span><span>Menus</span></button>
+ <button class="tab" data-go="food"><span class="nav-icon ui-icon i-journal" aria-hidden="true"></span><span>Journal</span></button>
+ <button class="tab" data-go="progress"><span class="nav-icon ui-icon i-progress" aria-hidden="true"></span><span>Bilan</span></button>
 </nav>
 </div><div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js" defer></script>

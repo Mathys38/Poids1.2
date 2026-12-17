@@ -1,32 +1,20 @@
-OBJECTIF MATHYS MANETA — VERSION 1.4 · PROFILS LOCAUX
+PERTE DE POIDS — VERSION 1.5
 
 NOUVEAUTÉS
-- Sélecteur de profils en haut de l’écran, accessible aussi depuis Bilan > Mes profils.
-- Créer un profil avec un prénom ou un pseudo. Poids de départ et objectif sont facultatifs.
-- Chaque profil possède ses propres pesées, repas, choix de viandes, menus personnalisés, liste de courses, hydratation, pas, objectifs et thème.
-- Changement de profil en un clic, renommage, export individuel et suppression d’un profil avec confirmation.
-- Les données enregistrées en version 1.3 sont copiées vers le profil Mathys lors du premier lancement. Les anciennes clés sont conservées pour compatibilité jusqu’à la réinitialisation ou suppression du profil Mathys.
-- Sur une nouvelle installation, aucun poids personnel ni objectif de poids n'est imposé. La première pesée peut établir le poids de départ.
-- Toutes les fonctions des versions précédentes restent disponibles.
+- Nouveau nom, nouveau logo professionnel et pictogrammes de navigation personnalisés.
+- Dans Menus, appuie sur « Repas pris » pour confirmer un repas réellement consommé aujourd'hui ou un jour passé.
+- Le repas est automatiquement ajouté à ton journal à la bonne date. Aucune calorie n'est estimée automatiquement.
+- Une confirmation ne crée pas de doublon si tu appuies deux fois. Annule-la dans les menus ou retire le repas depuis le journal.
+- Les repas confirmés restent dans ton historique, même si tu modifies ensuite tes préférences de menus.
+- Dans Journal, choisis une date. Dans Bilan, retrouve l’historique alimentaire et ses derniers jours enregistrés.
+- Dans Bilan > Application, « Vérifier les mises à jour » recherche le dernier code et recharge l'app quand c'est possible. Ne supprime pas l'application et ne vide pas ses données.
 
-MÉTHODE
-1. Ouvrir l’app puis toucher le bouton de profil en haut à droite.
-2. Ajouter un profil avec un nom unique.
-3. Sélectionner la personne qui utilise l’application.
-4. Enregistrer ses activités et consulter son bilan.
-5. Pour changer de personne, rouvrir le sélecteur. Les autres profils conservent leurs données.
-
-MISE À JOUR SUR GITHUB PAGES
-1. Si possible, exporter les données de l’ancienne version via Bilan > Exporter mes données.
-2. Décompresser le ZIP.
-3. Sur le dépôt GitHub existant, envoyer tous les fichiers à la racine en remplaçant les anciens. Ne pas envoyer le ZIP seul.
-4. Valider Commit changes et attendre la fin du déploiement GitHub Pages.
-5. Ouvrir la même adresse dans Safari, recharger puis fermer et rouvrir l’application si nécessaire.
-Ne pas effacer les données du site sur l’iPhone. Le stockage dépend de l’adresse et de l’appareil.
+Les profils, pesées, repas, pas, préférences et autres données de la version 1.4 sont conservés dans le même stockage local : aucun changement de clés. L’application continue à utiliser la même adresse GitHub Pages.
 
 LIMITES
 - Profils locaux, pas de compte en ligne, mot de passe ni authentification. Toute personne ayant accès à l’appareil peut choisir n’importe quel profil.
-- Pas de synchronisation entre téléphones. L'export est une copie JSON ; pas d’import automatique dans cette version.
-- Une PWA ne peut pas compter les pas en continu en arrière-plan ni lire Apple Santé. Saisie manuelle.
-- Les données personnelles de suivi ne sont pas incluses dans les fichiers à publier ; elles restent dans le stockage local du navigateur.
+- Pas de synchronisation entre téléphones. L'export est une copie JSON ; pas d’import automatique.
+- PWA : aucun accès automatique Apple Santé ou comptage en arrière-plan.
+- La mise à jour exige une connexion Internet et dépend du navigateur et du déploiement GitHub. Si une version précédente reste affichée, ferme puis rouvre l'app ou recharge-la dans Safari. Ne supprime pas son stockage.
+- Le nom et le logo déjà épinglés sur l’écran d’accueil peuvent rester en cache sur iOS.
 - Les menus sont des idées de repas à adapter à la faim, aux besoins, aux allergies et contraintes médicales.
