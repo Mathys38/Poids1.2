@@ -1,5 +1,6 @@
-PERTE DE POIDS — VERSION 1.9
+PERTE DE POIDS — VERSION 2.0
 
+- V2.0 : interface entièrement réorganisée, cinq onglets (Aujourd’hui, Repas, Activité, Bilan, Réglages), raccourcis pour noter un repas, ajouter 500 pas manuellement et 250 ml d’eau. Les préférences des menus et les courses sont directement accessibles depuis Repas. Les paramètres du profil, le thème, les rappels, la sécurité, les sauvegardes et les mises à jour se trouvent dans Réglages.
 - « Mon rythme & calories » : calendrier des repas réellement notés, horloge de 24 h et prochain rappel. Horaires facultatifs et calories connues modifiables depuis le journal, y compris pour les plats confirmés.
 - Bilan énergétique indicatif d’un jour terminé : uniquement si les entrées sont complètes, leurs calories renseignées et une estimation de dépense quotidienne connue a été saisie. Aucune cible calorique automatique, aucun compte à rebours de jeûne.
 - 413 idées de repas incluant de nouveaux plats composés. Le mode « Repas composés » privilégie les catégories d’ingrédients présentes (légumes ou fruit, source de protéines, féculents ou légumineuses). Il ne calcule pas les portions, ni les calories, ni un objectif restrictif. Les repas réalisables selon tes courses restent prioritaires ; les choix manuels et historiques sont préservés.
@@ -11,7 +12,7 @@ PERTE DE POIDS — VERSION 1.9
 - À la première ouverture, configure un code local à six chiffres. Ce code est commun aux profils de l’appareil, stocké sous forme de vérificateur dérivé et salé, non dans le dépôt. Le verrou se déclenche à chaque ouverture et au passage en arrière-plan. Le code est modifiable dans Bilan > Sécurité après vérification de l’ancien.
 - Ce verrou est une protection d’interface, pas une authentification serveur ni un chiffrement des données. Ne partage pas un appareil auquel d’autres personnes ont un accès technique non maîtrisé.
 - Les données et profils précédents restent dans le même stockage local. Les confirmations déjà enregistrées ne sont pas modifiées.
-- Bilan > Application > Vérifier les mises à jour : récupère le dernier code sans désinstaller. Ne vide pas les données du site.
+- Réglages > Application > Vérifier les mises à jour : récupère le dernier code sans désinstaller. Ne vide pas les données du site.
 
 LIMITES
 - Pas de synchronisation entre téléphones, ni compte en ligne. L’export est une copie JSON ; pas d’import automatique.

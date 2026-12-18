@@ -1,11 +1,11 @@
 {
   "name": "Perte de poids",
   "short_name": "Perte de poids",
-  "description": "Perte de poids · suivi personnel du poids, des repas, de la marche et de l’hydratation · version 1.9",
+  "description": "Perte de poids · suivi personnel du poids, des repas, de la marche et de l’hydratation · version 2.0",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f5f4f0",
-  "theme_color": "#f5f4f0",
+  "background_color": "#f4f5ef",
+  "theme_color": "#f4f5ef",
   "lang": "fr",
   "icons": [
     {
