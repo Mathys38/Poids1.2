@@ -40,39 +40,18 @@ const colors=()=>getComputedStyle(document.documentElement);
 function latest(){const sorted=data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date));return sorted.length?Number(sorted[sorted.length-1].kg):data.start==null?null:Number(data.start)}
 function setBar(id,value){$(id).style.width=Math.max(0,Math.min(100,value))+"%"}
 let page="home", weekOffset=0, shownDate=today(), journalDate=today(), rhythmDate=today(), openDays=new Set();
-const navGroup={calendar:"nutrition",food:"nutrition",routines:"nutrition",walk:"activity",water:"activity",weight:"progress",profiles:"settings"};
-function navigate(id){
- if(!$(id)||!$(id).classList.contains("page"))return;
- page=id;
- document.querySelectorAll(".page").forEach(s=>s.classList.toggle("active",s.id===id));
- document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.go===(navGroup[id]||id);b.classList.toggle("active",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
- render();if(id==="calendar")renderCalendar(true);if(id==="walk")fillWalk();if(id==="progress"||id==="settings")fillGoals();if(id==="profiles")renderProfiles();if(id==="routines"){fillRoutines();renderRhythm();}
- window.scrollTo(0,0);
-}
-document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.go==="food"){journalDate=today();$("foodTime").value=""}navigate(b.dataset.go)});
-function scrollCard(id){const el=$(id);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
-function openMealNow(){journalDate=today();navigate("food");$("foodTime").value=currentClockTime();$("foodName").value="";scrollCard("journalFormCard");if($("foodName").focus)$("foodName").focus({preventScroll:true})}
-$("homeQuickMeal").onclick=openMealNow;
-$("nutritionQuickMeal").onclick=openMealNow;
-function openMenuPrefs(){if(page!=="calendar")navigate("calendar");$("menuPreferences").open=true;scrollCard("menuPreferences")}
-function openGroceries(){if(page!=="calendar")navigate("calendar");scrollCard("shoppingCard")}
-$("nutritionPreferences").onclick=openMenuPrefs;
-$("jumpPrefs").onclick=openMenuPrefs;
-$("nutritionGroceries").onclick=openGroceries;
-$("jumpShopTop").onclick=openGroceries;
-$("settingsReminders").onclick=()=>{navigate("routines");scrollCard("reminderSettings")};
-$("newWeighIn").onclick=()=>{navigate("weight");scrollCard("weighInCard");if($("weightInput").focus)$("weightInput").focus({preventScroll:true})};
+function navigate(id){if(!$(id)||!$(id).classList.contains("page"))return;page=id;document.querySelectorAll(".page").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.go===(id==="weight"||id==="water"||id==="routines"?"home":id);b.classList.toggle("active",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});render();if(id==="calendar")renderCalendar(true);if(id==="walk")fillWalk();if(id==="progress")fillGoals();if(id==="profiles")renderProfiles();if(id==="routines"){fillRoutines();renderRhythm();}window.scrollTo(0,0)}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.go==="food")journalDate=today();navigate(b.dataset.go)});
 function render(){
  const d=getDay(today()), w=latest(), lost=w==null||data.start==null?null:Number(data.start)-w, span=data.start==null||data.goal==null?0:Number(data.start)-Number(data.goal), progress=span>0&&lost!=null?Math.max(0,Math.min(100,lost/span*100)):0, steps=Number(d.steps)||0, water=Number(d.water)||0, sp=Math.min(100,steps/stepGoal*100);
  $("todayLabel").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
  $("dayShort").textContent=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
  $("currentWeight").textContent=w==null?"—":fmt(w,1);$("weightChange").textContent=lost==null?"Ajoute une pesée pour commencer":lost===0?"Point de départ":fmt(Math.abs(lost),1)+" kg "+(lost>0?"de moins":"de plus")+" depuis le départ";$("startLabel").textContent="Départ "+weightText(data.start);$("goalLabel").textContent="Objectif "+weightText(data.goal);$("progressPct").textContent=span>0?fmt(progress)+" %":"—";setBar("weightBar",progress);
  $("stepsToday").textContent=fmt(steps);$("homeStepGoal").textContent=fmt(stepGoal);setBar("stepsBar",sp);$("walkSteps").textContent=fmt(steps);$("stepPercent").textContent=fmt(sp)+" %";$("stepRing").style.setProperty("--percent",sp+"%");$("stepRemaining").textContent=steps>=stepGoal?"Objectif atteint !":"Il reste "+fmt(stepGoal-steps)+" pas jusqu’à ton objectif.";
- $("waterToday").textContent=fmt(water/1000,2)+" L";$("waterBig").textContent=fmt(water/1000,2)+" L";$("activityWater").textContent=fmt(water/1000,2)+" L";
+ $("waterToday").textContent=fmt(water/1000,2)+" L";$("waterBig").textContent=fmt(water/1000,2)+" L";setBar("waterBar",water/2000*100);
  $("summaryStart").textContent=weightText(data.start);$("summaryWeight").textContent=weightText(w);$("summaryLost").textContent=lost==null?"—":(lost<0?"+":lost>0?"−":"")+fmt(Math.abs(lost),1)+" kg";$("summaryGoal").textContent=weightText(data.goal);
  $("weightLatest").textContent=weightText(w);$("weightHistory").innerHTML=data.weights.length?data.weights.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<div class="detail"><span>'+esc(displayDate(localDate(x.date)))+' · '+esc(x.date.slice(0,4))+'</span><strong>'+fmt(x.kg,1)+' kg</strong><button data-weight-date="'+esc(x.date)+'" aria-label="Supprimer cette pesée">×</button></div>').join(""):'<p class="helper">Aucune pesée enregistrée.</p>';
- $("activitySteps").textContent=fmt(steps);setBar("activityStepsBar",sp);$("activityGoal").textContent="Objectif personnel : "+fmt(stepGoal)+" pas";$("activityMinutes").textContent=fmt(Number(d.minutes)||0);$("activityKm").textContent=fmt(Number(d.km)||0,2);
- const foods=foodsFor(today()), known=foods.filter(knownCalories);$("nutritionCount").textContent=fmt(foods.length);$("nutritionKcal").textContent=known.length?fmt(known.reduce((sum,f)=>sum+f.kcal,0)):"—";$("foodHome").textContent=foods.length?foods.length+" repas ou aliments notés aujourd’hui":"Noter mes repas";
+ const foods=foodsFor(today());$("foodHome").textContent=foods.length?foods.length+" repas ou aliments notés aujourd’hui":"Noter mes repas";
  renderJournal();renderFoodHistory();
  const days=Array.from({length:7},(_,i)=>addDays(new Date(),i-6)), max=Math.max(stepGoal,...days.map(t=>Number(getDay(dateKey(t)).steps)||0));
  $("walkHistory").innerHTML=days.map(t=>{const n=Number(getDay(dateKey(t)).steps)||0;return '<div><small>'+fmt(n)+'</small><div class="barbox"><i style="height:'+Math.min(100,n/max*100)+'%"></i></div><small>'+t.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".","")+'</small></div>'}).join("");
@@ -144,11 +123,11 @@ document.querySelectorAll("[data-add-water]").forEach(b=>b.onclick=()=>{const d=
 $("undoWater").onclick=()=>{const last=waterUndo.pop();if(last&&last.date===today()){const d=editDay();d.water=Math.max(0,(Number(d.water)||0)-last.n);persist();render()}else notify("Aucun ajout récent à annuler")};
 $("waterReset").onclick=()=>{if(confirm("Remettre à zéro l’eau enregistrée aujourd’hui ?")){editDay().water=0;waterUndo=[];persist();render()}};
 $("goalsForm").onsubmit=e=>{e.preventDefault();const start=validWeight($("startWeight")),goal=validWeight($("goalWeight"));if(start!=null&&goal!=null&&goal>start){notify("L’objectif de perte de poids doit être inférieur ou égal au départ.");return}data.start=start;data.goal=goal;if(persist())notify("Objectifs enregistrés");render()};
-$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"2.0",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$("exportData").onclick=()=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({version:"1.9",profile:activeProfile().name,...data,weeklyMeats,stepGoal},null,2)],{type:"application/json"}));a.href=url;a.download="perte-de-poids-profil-"+activeProfile().name.replace(/[^a-zA-Z0-9_-]/g,"_")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 $("clearData").onclick=()=>{if(confirm("Réinitialiser les données de "+activeProfile().name+" ? Les autres profils ne seront pas modifiés.")){data=initial();weeklyMeats={};stepGoal=6000;waterUndo=[];if(persist()){clearLegacy(activeId);notify("Profil réinitialisé")}fillGoals();fillWalk();render();if(page==="calendar")renderCalendar(true)}};
 function drawChart(){const c=$("weightChart");if(!c.clientWidth)return;const ratio=Math.min(2,window.devicePixelRatio||1),width=c.clientWidth,height=c.clientHeight;c.width=width*ratio;c.height=height*ratio;const ctx=c.getContext("2d");ctx.scale(ratio,ratio);const cs=colors(),muted=cs.getPropertyValue("--muted"),line=cs.getPropertyValue("--line"),primary=cs.getPropertyValue("--primary"),arr=data.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);ctx.font="12px sans-serif";ctx.fillStyle=muted;if(!arr.length){ctx.textAlign="center";ctx.fillText("Ton évolution apparaîtra ici",width/2,height/2);return}const values=arr.map(x=>Number(x.kg)),low=Math.min(...values)-1,high=Math.max(...values)+1,left=42,right=14,top=12,bottom=28;for(let i=0;i<4;i++){const y=top+i*(height-top-bottom)/3;ctx.strokeStyle=line;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillStyle=muted;ctx.textAlign="right";ctx.fillText(fmt(high-i*(high-low)/3,1),left-6,y+4)}const pos=arr.map((x,i)=>[left+(arr.length===1?.5:i/(arr.length-1))*(width-left-right),top+(high-x.kg)/(high-low)*(height-top-bottom)]);ctx.strokeStyle=primary;ctx.lineWidth=2.5;ctx.beginPath();pos.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();pos.forEach(([x,y])=>{ctx.beginPath();ctx.fillStyle=primary;ctx.arc(x,y,3.8,0,Math.PI*2);ctx.fill()});ctx.fillStyle=muted;ctx.textAlign="left";ctx.fillText(displayDate(localDate(arr[0].date)),left,height-5);if(arr.length>1){ctx.textAlign="right";ctx.fillText(displayDate(localDate(arr[arr.length-1].date)),width-right,height-5)}}
 window.addEventListener("resize",()=>{if(page==="weight")drawChart()});
-function theme(dark){document.documentElement.dataset.theme=dark?"dark":"light";$("themeBtn").textContent=dark?"☀":"☾";$("themeStatus").textContent=dark?"Thème sombre":"Thème clair";$("themeBtn").setAttribute("aria-label",dark?"Passer au thème clair":"Passer au thème sombre");if(page==="weight")drawChart()}
+function theme(dark){document.documentElement.dataset.theme=dark?"dark":"light";$("themeBtn").textContent=dark?"☀":"☾";if(page==="weight")drawChart()}
 theme(themePref==="dark"||(!themePref&&matchMedia("(prefers-color-scheme: dark)").matches));
 $("themeBtn").onclick=()=>{const dark=document.documentElement.dataset.theme!=="dark";themePref=dark?"dark":"light";theme(dark);persist()};
 // Planification stable par lundi local. Les courses proviennent des ingrédients de chaque repas.
@@ -687,7 +666,7 @@ $("rhythmToday").onclick=()=>setRhythmDate(today());
 $("rhythmWeek").onclick=e=>{const b=e.target.closest("[data-rhythm-day]");if(b)setRhythmDate(b.dataset.rhythmDay)};
 $("rhythmJournal").onclick=()=>{journalDate=rhythmDate;navigate("food")};
 $("rhythmEvents").onclick=e=>{const b=e.target.closest("[data-rhythm-edit]");if(b){journalDate=rhythmDate;navigate("food")}};
-$("quickMealNow").onclick=openMealNow;
+$("quickMealNow").onclick=()=>{journalDate=today();navigate("food");$("foodTime").value=currentClockTime();$("foodName").value="";if($("foodName").focus)$("foodName").focus()};
 function energyReference(){const n=data.energyReference;return typeof n==="number"&&Number.isInteger(n)&&n>0&&n<=20000?n:null}
 function energySummary(date){
  const items=foodsFor(date),known=items.filter(knownCalories),total=known.reduce((sum,f)=>sum+f.kcal,0);
