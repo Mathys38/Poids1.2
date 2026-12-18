@@ -1,5 +1,6 @@
-PERTE DE POIDS — VERSION 2.0
+PERTE DE POIDS — VERSION 2.1
 
+- V2.1 : fiches de préparation pour les 413 idées du catalogue, accessibles depuis le planning, le repas du jour et les repas confirmés du journal. Quantités en g, ml ou pièces, poids sec/cru/cuit si pertinent ; choisir 1 à 8 portions, calcul automatique et mémorisation par profil. Les recettes sont des propositions culinaires, pas des objectifs de restriction. Les disponibilités des courses restent indicatives et ne comptabilisent pas les stocks en grammes.
 - V2.0 : interface entièrement réorganisée, cinq onglets (Aujourd’hui, Repas, Activité, Bilan, Réglages), raccourcis pour noter un repas, ajouter 500 pas manuellement et 250 ml d’eau. Les préférences des menus et les courses sont directement accessibles depuis Repas. Les paramètres du profil, le thème, les rappels, la sécurité, les sauvegardes et les mises à jour se trouvent dans Réglages.
 - « Mon rythme & calories » : calendrier des repas réellement notés, horloge de 24 h et prochain rappel. Horaires facultatifs et calories connues modifiables depuis le journal, y compris pour les plats confirmés.
 - Bilan énergétique indicatif d’un jour terminé : uniquement si les entrées sont complètes, leurs calories renseignées et une estimation de dépense quotidienne connue a été saisie. Aucune cible calorique automatique, aucun compte à rebours de jeûne.

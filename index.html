@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Perte de poids">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style-v2.0.css">
-<title>Perte de poids — 2.0</title>
+<link rel="stylesheet" href="style-v2.1.css">
+<title>Perte de poids — 2.1</title>
 </head>
 <body class="app-locked">
 <section id="lockScreen" class="lock-screen" aria-labelledby="lockTitle">
@@ -31,7 +31,7 @@
  <div class="daily-hero">
    <div class="daily-hero-top"><span class="hero-icon"><span class="ui-icon i-menu" aria-hidden="true"></span></span><span class="today-tag" id="dayShort"></span></div>
    <div class="daily-hero-main"><p class="mini-title">Au menu aujourd’hui</p><h2 id="todayMeal">Voir le repas prévu</h2></div>
-   <div class="daily-hero-actions"><button class="hero-action main-action" data-go="calendar">Voir mon planning <span aria-hidden="true">→</span></button><button id="homeQuickMeal" class="hero-action sub-action">+ Noter un repas</button></div>
+   <div class="daily-hero-actions"><button class="hero-action main-action" data-go="calendar">Voir mon planning <span aria-hidden="true">→</span></button><button id="homeQuickMeal" class="hero-action sub-action">+ Noter un repas</button></div><button id="homeRecipe" class="hero-recipe" type="button">Voir la recette et les quantités <span aria-hidden="true">›</span></button>
  </div>
  <div class="section-title daily-section"><h2>Mon suivi du jour</h2><button class="text-btn" data-go="activity">Activité →</button></div>
  <div class="daily-grid">
@@ -50,7 +50,7 @@
  <div class="nutrition-overview"><div><span class="section-kicker">Aujourd’hui</span><strong id="nutritionCount">0</strong><small>repas ou aliments notés</small></div><div><span class="section-kicker">Total renseigné</span><strong id="nutritionKcal">—</strong><small>kcal connues</small></div></div>
  <button class="primary large-action" id="nutritionQuickMeal">+ Noter un repas</button>
  <div class="section-title daily-section"><h2>Organiser mes repas</h2></div>
- <button class="hub-choice hub-menu" data-go="calendar"><span class="hub-icon"><span class="ui-icon i-menu" aria-hidden="true"></span></span><span><strong>Planning des menus</strong><small>Cette semaine et la suivante</small></span><span class="chevron">›</span></button>
+ <button class="hub-choice hub-menu" data-go="calendar"><span class="hub-icon"><span class="ui-icon i-menu" aria-hidden="true"></span></span><span><strong>Planning des menus</strong><small>Recettes, quantités et menus de la semaine</small></span><span class="chevron">›</span></button>
  <button class="hub-choice hub-groceries" id="nutritionGroceries"><span class="hub-icon"><span class="ui-icon i-bag" aria-hidden="true"></span></span><span><strong>Courses &amp; placards</strong><small>Gérer mes ingrédients disponibles</small></span><span class="chevron">›</span></button>
  <div class="section-title daily-section"><h2>Suivre mes repas</h2></div>
  <button class="hub-choice hub-journal" data-go="food"><span class="hub-icon"><span class="ui-icon i-journal" aria-hidden="true"></span></span><span><strong>Journal alimentaire</strong><small>Consulter et modifier les repas notés</small></span><span class="chevron">›</span></button>
@@ -79,8 +79,8 @@
  
  <button class="feature clean-feature" id="settingsReminders"><span class="feature-icon peach"><span class="ui-icon i-clock" aria-hidden="true"></span></span><span><strong>Rappels de repas</strong><small>Horaires et notifications</small></span><span class="chevron">›</span></button>
  <div class="section-title daily-section"><h2>Application &amp; données</h2></div>
- <div class="card"><div class="row"><h2>Application</h2><span class="chip">v2.0</span></div><p class="muted" style="margin-top:8px">Récupère la nouvelle version sans supprimer tes profils ni l’application.</p><button class="primary" id="updateApp">Vérifier les mises à jour</button><p class="helper" id="updateStatus" role="status" aria-live="polite"></p></div><div class="card"><h2>Sécurité</h2><p class="muted">Le code d’accès protège l’ouverture de l’interface sur cet appareil.</p><button class="secondary full" id="lockNow">Verrouiller l’application</button><button class="text-btn" id="changePin">Modifier mon code</button></div><div class="card"><h2>Mes données</h2><p class="muted">Les données de ce profil sont conservées sur cet appareil. Exporte une sauvegarde avant de supprimer l’application.</p><button class="secondary full" id="exportData">Exporter ce profil</button><button class="text-btn danger" id="clearData">Réinitialiser les données de ce profil</button></div>
- <p class="support">Perte de poids · Version 2.0 · Application web personnelle, sans dispositif médical.</p>
+ <div class="card"><div class="row"><h2>Application</h2><span class="chip">v2.1</span></div><p class="muted" style="margin-top:8px">Récupère la nouvelle version sans supprimer tes profils ni l’application.</p><button class="primary" id="updateApp">Vérifier les mises à jour</button><p class="helper" id="updateStatus" role="status" aria-live="polite"></p></div><div class="card"><h2>Sécurité</h2><p class="muted">Le code d’accès protège l’ouverture de l’interface sur cet appareil.</p><button class="secondary full" id="lockNow">Verrouiller l’application</button><button class="text-btn" id="changePin">Modifier mon code</button></div><div class="card"><h2>Mes données</h2><p class="muted">Les données de ce profil sont conservées sur cet appareil. Exporte une sauvegarde avant de supprimer l’application.</p><button class="secondary full" id="exportData">Exporter ce profil</button><button class="text-btn danger" id="clearData">Réinitialiser les données de ce profil</button></div>
+ <p class="support">Perte de poids · Version 2.1 · Application web personnelle, sans dispositif médical.</p>
 </section>
 <section id="calendar" class="page">
  <div class="page-head menu-head"><button class="text-btn back" data-go="nutrition">‹ Repas</button><h1>Mes menus</h1><p id="catalogCount"></p></div>
@@ -89,7 +89,7 @@
   <div class="segmented"><button id="currentWeekBtn">Cette semaine</button><button id="nextWeekBtn">Semaine prochaine</button></div>
  </div>
  <div class="menu-shortcuts"><button id="jumpPrefs" class="secondary"><span class="ui-icon i-settings" aria-hidden="true"></span> Préférences</button><button id="jumpShopTop" class="secondary"><span class="ui-icon i-bag" aria-hidden="true"></span> Mes courses</button></div>
- <div class="section-title"><h2>Planning</h2><button class="text-btn" id="jumpShop">Courses ↓</button></div><div id="dayStrip" class="day-strip" aria-label="Choisir le jour"></div><p class="helper meal-help">Appuie sur « Repas pris » pour ajouter le repas au journal de la date correspondante. Tu peux confirmer un repas aujourd’hui ou un jour passé.</p>
+ <div class="section-title"><h2>Planning</h2><button class="text-btn" id="jumpShop">Courses ↓</button></div><div id="dayStrip" class="day-strip" aria-label="Choisir le jour"></div><p class="helper meal-help">Ouvre « Recette &amp; quantités » pour cuisiner le plat. « Repas pris » l’ajoute à ton journal si tu l’as mangé.</p>
  <div id="mealCalendar"></div><div class="section-title daily-section"><h2>Adapter mon menu</h2></div> <details class="card preferences" id="menuPreferences"><summary><span class="pref-icon">☷</span><span><strong>Mes préférences</strong><small>Viandes de la semaine</small></span><span class="chip" id="meatCount"></span><span class="pref-chevron">⌄</span></summary><div class="pref-body"><p class="muted">Choisis les viandes que tu veux cette semaine. Sans sélection, les menus seront sans viande.</p><div class="meat-options" id="meatOptions"></div><button class="primary" id="applyMeat">Appliquer mes choix</button><button id="resetMeat" class="text-btn">Rétablir la sélection par défaut</button><p class="helper" id="meatStatus" aria-live="polite"></p></div></details>
  <div class="card nutrition-card"><div class="kitchen-top"><span class="kitchen-icon"><span class="ui-icon i-menu" aria-hidden="true"></span></span><div><h2>Repas composés</h2><p class="muted">Des idées variées et nourrissantes</p></div><label class="kitchen-toggle"><input id="preferComposed" type="checkbox" checked aria-label="Privilégier les repas composés"><span aria-hidden="true"></span></label></div><div class="food-groups"><span>Légumes ou fruit</span><span>Protéines</span><span>Féculents ou légumineuses</span></div><p class="helper">Compose tes repas avec plusieurs familles d’aliments. Ajuste les portions à ta faim, à ton activité et à tes besoins. Les repères portent sur les ingrédients, pas sur leurs quantités. Pas de restriction imposée.</p><details class="nutrition-info"><summary>Repères pour une démarche durable</summary><p>Favorise la variété, les légumes secs et les céréales complètes. Un professionnel de santé peut adapter les conseils à ta situation.</p><a href="https://www.mangerbouger.fr/manger-mieux/a-tout-age-et-a-chaque-etape-de-la-vie/les-recommandations-alimentaires-pour-les-adultes" target="_blank" rel="noopener">Repères Manger Bouger</a></details></div>
  <div class="card kitchen-card" id="kitchenCard"><div class="kitchen-top"><span class="kitchen-icon"><span class="ui-icon i-menu" aria-hidden="true"></span></span><div><h2>Avec mes courses</h2><p id="kitchenSummary" class="muted" aria-live="polite"></p></div><label class="kitchen-toggle"><input id="useGroceries" type="checkbox" checked aria-label="Adapter les menus aux ingrédients disponibles"><span aria-hidden="true"></span></label></div><p class="helper" id="kitchenHelp">Coche les ingrédients que tu as déjà. Les menus à venir s'adaptent automatiquement.</p><button id="manageGroceries" class="secondary full" type="button">Gérer mes ingrédients</button></div>
@@ -167,5 +167,13 @@
  <button class="tab" data-go="settings"><span class="nav-icon ui-icon i-settings" aria-hidden="true"></span><span>Réglages</span></button>
 </nav>
 </div><dialog id="recipeDialog" class="recipe-dialog" aria-labelledby="pickerTitle"><div class="picker-head"><div><p class="eyebrow" id="pickerDate"></p><h2 id="pickerTitle">Choisir un repas</h2></div><button class="icon-btn" id="closePicker" aria-label="Fermer">×</button></div><label class="sr-only" for="recipeSearch">Rechercher un plat ou ingrédient</label><input id="recipeSearch" type="search" placeholder="Chercher un plat, un ingrédient…" autocomplete="off"><label class="sr-only" for="recipeFilter">Filtrer les idées</label><select id="recipeFilter"></select><label class="ready-filter" id="readyFilterLabel"><input type="checkbox" id="readyOnly"> Uniquement les plats réalisables avec mes ingrédients</label><label class="ready-filter" id="composedFilterLabel"><input type="checkbox" id="composedOnly"> Voir uniquement les repas composés</label><p class="helper" id="recipeResults" aria-live="polite"></p><div id="recipeList" class="recipe-list"></div></dialog><div id="toast" role="status" aria-live="polite"></div>
-<script src="app-v2.0.js" defer></script>
+<dialog id="cookingDialog" class="recipe-dialog cooking-dialog" aria-labelledby="cookingTitle">
+ <div class="picker-head cooking-head"><div><p class="eyebrow">Recette</p><h2 id="cookingTitle">Recette</h2></div><button id="closeCooking" class="icon-btn" type="button" aria-label="Fermer la recette">×</button></div>
+ <div class="cooking-portions"><div><strong>Portions à préparer</strong><small>Les quantités s’adaptent.</small></div><div class="portion-stepper"><button class="icon-btn" id="cookingMinus" type="button" aria-label="Diminuer les portions">−</button><span id="cookingServings" aria-live="polite">1 personne</span><button class="icon-btn" id="cookingPlus" type="button" aria-label="Augmenter les portions">+</button></div></div>
+ <h3>Ingrédients</h3><ul id="cookingIngredients" class="cooking-ingredients"></ul>
+ <p class="helper">Quantités indicatives pour préparer le plat, pas une limite alimentaire. Ajuste selon ta faim et les personnes à table. Eau et assaisonnement à ajouter si besoin.</p>
+ <h3>Préparation</h3><ol id="cookingSteps" class="cooking-steps"></ol>
+ <div id="cookingSafety" class="cooking-safety" hidden><strong>Cuisson</strong><p id="cookingSafetyText"></p><a href="https://www.canada.ca/fr/sante-canada/services/publications/aliments-et-nutrition/salubrite-aliments-personnes-systeme-immunitaire-affaibli.html" target="_blank" rel="noopener">Repères de cuisson (Santé Canada)</a></div>
+</dialog>
+<script src="app-v2.1.js" defer></script>
 </body></html>
