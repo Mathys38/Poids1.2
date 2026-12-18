@@ -1,0 +1,25 @@
+{
+  "name": "Perte de poids",
+  "short_name": "Perte de poids",
+  "description": "Perte de poids · suivi personnel du poids, des repas, de la marche et de l’hydratation · créé par Mathys Maneta · version 3.0",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f0e9",
+  "theme_color": "#f3f0e9",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon-v2.2-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-v2.2-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "scope": "./"
+}
