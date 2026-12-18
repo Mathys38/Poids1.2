@@ -1,5 +1,6 @@
-PERTE DE POIDS — VERSION 2.3
+PERTE DE POIDS — VERSION 2.4
 
+- V2.4 : repère d’eau à boire de 1,5 L par jour (Assurance Maladie : 1 à 1,5 L pour les adultes, hors restriction médicale), modifiable ou désactivable par profil, barres de suivi sur Aujourd’hui et Activité, anneau et historique sur 7 jours dans Mon eau. Ce repère ne mesure pas l’eau issue des aliments et n’est pas une obligation.
 - V2.3 : mode cuisine sur les 413 recettes, ingrédients et étapes à cocher, progression et reprise mémorisées par profil, recette et nombre de portions (1–8), bouton recommencer. Une recette terminée ne confirme pas automatiquement un repas consommé.
 - V2.3 : clé d’accès WebAuthn locale facultative (Face ID, Touch ID ou code de l’appareil selon le système), activation et désactivation après saisie du code de l’application. Le code à six chiffres reste disponible. L’app vérifie localement la signature, le défi, l’origine, le RP et la vérification utilisateur ; aucun visage ni photo n’est collecté. La clé peut être synchronisée par le système, mais les données de l’app et son identifiant de clé restent locaux. Protection d’interface uniquement, pas de chiffrement ni compte serveur.
 - V2.2 : nouveau logo original feuille-chemin, icônes de l’application actualisées, mention « © créé par Mathys Maneta » sur le verrouillage, dans l’en-tête et dans les réglages. Sur iOS, l’icône déjà enregistrée à l’écran d’accueil peut rester en cache.
