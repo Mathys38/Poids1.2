@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Perte de poids">
-<link rel="manifest" href="manifest-v3.0.webmanifest">
+<link rel="manifest" href="manifest-v3.1.webmanifest">
 <link rel="apple-touch-icon" href="icon-v2.2-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-v2.2-192.png">
-<link rel="stylesheet" href="style-v3.0.css">
-<title>Perte de poids — 3.0</title>
+<link rel="stylesheet" href="style-v3.1.css">
+<title>Perte de poids — 3.1</title>
 </head>
 <body class="app-locked">
 <section id="lockScreen" class="lock-screen" aria-labelledby="lockTitle">
@@ -54,6 +54,7 @@
  <button class="primary large-action" id="nutritionQuickMeal">+ Noter un repas</button>
  <div class="section-title daily-section"><h2>Organiser mes repas</h2></div>
  <button class="hub-choice hub-menu" data-go="calendar"><span class="hub-icon"><span class="ui-icon i-menu" aria-hidden="true"></span></span><span><strong>Planning des menus</strong><small>Recettes, quantités et menus de la semaine</small></span><span class="chevron">›</span></button>
+ <button class="hub-choice hub-express" id="openExpress" type="button"><span class="hub-icon"><span class="ui-icon i-clock" aria-hidden="true"></span></span><span><strong>Cuisine express</strong><small>Des idées rapides avec mes courses</small></span><span class="chevron">›</span></button>
  <button class="hub-choice hub-library" data-go="explore"><span class="hub-icon"><span class="ui-icon i-menu" aria-hidden="true"></span></span><span><strong>Explorer les recettes</strong><small>Rechercher, filtrer et garder mes favoris</small></span><span class="chevron">›</span></button>
  <button class="hub-choice hub-groceries" id="nutritionGroceries"><span class="hub-icon"><span class="ui-icon i-bag" aria-hidden="true"></span></span><span><strong>Courses &amp; placards</strong><small>Gérer mes ingrédients disponibles</small></span><span class="chevron">›</span></button>
  <div class="section-title daily-section"><h2>Suivre mes repas</h2></div>
@@ -84,8 +85,8 @@
  
  <button class="feature clean-feature" id="settingsReminders"><span class="feature-icon peach"><span class="ui-icon i-clock" aria-hidden="true"></span></span><span><strong>Rappels de repas</strong><small>Horaires et notifications</small></span><span class="chevron">›</span></button>
  <div class="section-title daily-section"><h2>Application &amp; données</h2></div>
- <div class="card"><div class="row"><h2>Application</h2><span class="chip">v3.0</span></div><p class="muted" style="margin-top:8px">Récupère la nouvelle version sans supprimer tes profils ni l’application.</p><button class="primary" id="updateApp">Vérifier les mises à jour</button><p class="helper" id="updateStatus" role="status" aria-live="polite"></p></div><div class="card"><h2>Sécurité</h2><p class="muted">Le code d’accès protège l’ouverture de l’interface sur cet appareil.</p><button class="secondary full" id="lockNow">Verrouiller l’application</button><button class="text-btn" id="changePin">Modifier mon code</button><div class="bio-settings"><div class="row"><h3>Face ID et biométrie</h3><span class="chip" id="bioState">Non activé</span></div><p class="muted">Utilise la clé d’accès de ton appareil. Selon le système, Face ID, Touch ID ou le code de l’appareil peuvent être proposés. Ton code à six chiffres reste disponible.</p><button class="secondary full" type="button" id="enableBio">Activer Face ID / biométrie</button><button class="text-btn" type="button" id="disableBio" hidden>Désactiver la clé d’accès</button><p class="helper" id="bioStatus" role="status" aria-live="polite"></p></div></div><div class="card"><h2>Mes données</h2><p class="muted">Les données de ce profil sont conservées sur cet appareil. Exporte une sauvegarde avant de supprimer l’application.</p><button class="secondary full" id="exportData">Exporter ce profil</button><button class="text-btn danger" id="clearData">Réinitialiser les données de ce profil</button></div>
- <p class="support">Perte de poids · Version 3.0 · Application web personnelle, sans dispositif médical.</p><p class="settings-credit">© créé par Mathys Maneta</p>
+ <div class="card"><div class="row"><h2>Application</h2><span class="chip">v3.1</span></div><p class="muted" style="margin-top:8px">Récupère la nouvelle version sans supprimer tes profils ni l’application.</p><button class="primary" id="updateApp">Vérifier les mises à jour</button><p class="helper" id="updateStatus" role="status" aria-live="polite"></p></div><div class="card"><h2>Sécurité</h2><p class="muted">Le code d’accès protège l’ouverture de l’interface sur cet appareil.</p><button class="secondary full" id="lockNow">Verrouiller l’application</button><button class="text-btn" id="changePin">Modifier mon code</button><div class="bio-settings"><div class="row"><h3>Face ID et biométrie</h3><span class="chip" id="bioState">Non activé</span></div><p class="muted">Utilise la clé d’accès de ton appareil. Selon le système, Face ID, Touch ID ou le code de l’appareil peuvent être proposés. Ton code à six chiffres reste disponible.</p><button class="secondary full" type="button" id="enableBio">Activer Face ID / biométrie</button><button class="text-btn" type="button" id="disableBio" hidden>Désactiver la clé d’accès</button><p class="helper" id="bioStatus" role="status" aria-live="polite"></p></div></div><div class="card"><h2>Mes données</h2><p class="muted">Les données de ce profil sont conservées sur cet appareil. Exporte une sauvegarde avant de supprimer l’application.</p><button class="secondary full" id="exportData">Exporter ce profil</button><button class="text-btn danger" id="clearData">Réinitialiser les données de ce profil</button></div>
+ <p class="support">Perte de poids · Version 3.1 · Application web personnelle, sans dispositif médical.</p><p class="settings-credit">© créé par Mathys Maneta</p>
 </section>
 <section id="calendar" class="page">
  <div class="page-head menu-head"><button class="text-btn back" data-go="nutrition">‹ Repas</button><h1>Mes menus</h1><p id="catalogCount"></p></div>
@@ -165,6 +166,15 @@
 </section>
 <section id="explore" class="page">
  <div class="page-head"><button class="text-btn back" data-go="nutrition">‹ Repas</button><h1>Mes recettes</h1><p>Trouve un plat et garde tes idées préférées.</p></div>
+ <div class="express-switch" aria-label="Mode de recherche"><button type="button" id="allRecipesMode" aria-pressed="true">Toutes les recettes</button><button type="button" id="expressMode" aria-pressed="false"><span class="ui-icon i-clock" aria-hidden="true"></span> Cuisine express</button></div>
+ <div id="expressControls" class="card express-controls" hidden>
+  <div class="row"><h2>Mon temps disponible</h2><span class="chip">Estimatif</span></div>
+  <label for="expressTime">Durée totale (préparation + cuisson)</label><select id="expressTime"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="">Sans limite</option></select>
+  <label for="expressWeek">Mes courses et préférences</label><select id="expressWeek"><option value="0">Cette semaine</option><option value="1">Semaine prochaine</option></select>
+  <p id="expressPantryStatus" class="helper"></p>
+  <label class="ready-filter"><input type="checkbox" id="expressReady"> Uniquement les plats avec tous mes ingrédients</label>
+  <p class="helper">Les plats réalisables passent en premier. Durées estimées pour 1 à 2 portions, adaptées à la recette mais non chronométrées. Ne raccourcis pas la cuisson nécessaire.</p>
+ </div>
  <div class="card explorer-controls"><label for="exploreSearch">Rechercher un plat ou ingrédient</label><input id="exploreSearch" type="search" autocomplete="off" placeholder="Ex. courgettes, poulet…"><label for="exploreFilter">Catégorie</label><select id="exploreFilter"><option value="">Toutes les recettes</option><option value="0">Petit-déjeuner</option><option value="1">Déjeuner ou dîner</option><option value="2">Collation</option><option value="vegetarian">Sans viande</option></select><label class="ready-filter"><input type="checkbox" id="exploreFavorites"> Mes favoris uniquement</label></div>
  <div class="section-title"><h2>Catalogue</h2><span class="chip" id="exploreCount"></span></div><div id="exploreList" class="explore-list"></div><button class="secondary full" id="exploreMore" type="button">Afficher plus</button>
 </section>
@@ -185,6 +195,7 @@
 </div><dialog id="recipeDialog" class="recipe-dialog" aria-labelledby="pickerTitle"><div class="picker-head"><div><p class="eyebrow" id="pickerDate"></p><h2 id="pickerTitle">Choisir un repas</h2></div><button class="icon-btn" id="closePicker" aria-label="Fermer">×</button></div><label class="sr-only" for="recipeSearch">Rechercher un plat ou ingrédient</label><input id="recipeSearch" type="search" placeholder="Chercher un plat, un ingrédient…" autocomplete="off"><label class="sr-only" for="recipeFilter">Filtrer les idées</label><select id="recipeFilter"></select><label class="ready-filter" id="readyFilterLabel"><input type="checkbox" id="readyOnly"> Uniquement les plats réalisables avec mes ingrédients</label><label class="ready-filter" id="composedFilterLabel"><input type="checkbox" id="composedOnly"> Voir uniquement les repas composés</label><label class="ready-filter"><input type="checkbox" id="pickerFavorites"> Mes favoris uniquement</label><p class="helper" id="recipeResults" aria-live="polite"></p><div id="recipeList" class="recipe-list"></div></dialog><div id="toast" role="status" aria-live="polite"></div>
 <dialog id="cookingDialog" class="recipe-dialog cooking-dialog" aria-labelledby="cookingTitle">
  <div class="picker-head cooking-head"><div><p class="eyebrow">Mode cuisine</p><h2 id="cookingTitle">Recette</h2></div><button id="closeCooking" class="icon-btn" type="button" aria-label="Fermer la recette">×</button></div>
+ <div id="cookingEstimate" class="cooking-estimate" hidden></div>
  <div class="recipe-tools"><button class="secondary" id="favoriteCooking" type="button" aria-pressed="false">♡ Ajouter aux favoris</button><button class="secondary" id="showTimer" type="button">Minuteur</button></div>
  <section class="timer-card" id="timerCard" hidden><div class="row"><h3>Minuteur de cuisine</h3><span id="timerValue" role="status">00:00</span></div><form id="timerForm"><label for="timerMinutes">Minutes</label><div class="form-inline"><input id="timerMinutes" type="number" min="1" max="180" value="10" inputmode="numeric" required><button class="primary" type="submit">Lancer</button></div></form><button class="text-btn" type="button" id="cancelTimer">Arrêter le minuteur</button><p class="helper">L’heure de fin est conservée. L’alerte n’est pas garantie lorsque l’application est fermée ; utilise aussi le minuteur iPhone si nécessaire.</p></section>
  <div class="cooking-portions"><div><strong>Portions à préparer</strong><small>Les quantités s’adaptent.</small></div><div class="portion-stepper"><button class="icon-btn" id="cookingMinus" type="button" aria-label="Diminuer les portions">−</button><span id="cookingServings" aria-live="polite">1 personne</span><button class="icon-btn" id="cookingPlus" type="button" aria-label="Augmenter les portions">+</button></div></div>
@@ -194,5 +205,5 @@
  <div class="row"><h3>Préparation</h3><span class="chip" id="stepDone"></span></div><ol id="cookingSteps" class="cooking-steps"></ol>
  <div id="cookingSafety" class="cooking-safety" hidden><strong>Cuisson</strong><p id="cookingSafetyText"></p><a href="https://www.canada.ca/fr/sante-canada/services/publications/aliments-et-nutrition/salubrite-aliments-personnes-systeme-immunitaire-affaibli.html" target="_blank" rel="noopener">Repères de cuisson (Santé Canada)</a></div>
 </dialog>
-<script src="app-v3.0.js" defer></script>
+<script src="app-v3.1.js" defer></script>
 </body></html>
